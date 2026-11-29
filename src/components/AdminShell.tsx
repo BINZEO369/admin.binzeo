@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { canReadPrivacyAnalytics, hasAdminPermission, requireAdmin } from "@/lib/admin";
+import { canReadPrivacyAnalytics, hasAdminPermission, isSuperAdmin, requireAdmin } from "@/lib/admin";
 import { DATA_TABLES } from "@/lib/data-tables";
 import LogoutButton from "@/components/LogoutButton";
 
@@ -36,6 +36,7 @@ export default async function AdminShell({ children }: { children: React.ReactNo
     ...(canReadPrivacyAnalytics(ctx.access) ? [["Privacy & analytics", "/dashboard/privacy-analytics"] as const] : []),
     ...(hasAdminPermission(ctx.access, "database.read") ? DATA_TABLES.map((item) => [item.title, `/dashboard/${item.slug}`] as const) : []),
     ...(hasAdminPermission(ctx.access, "auth.read") ? [["Authentication accounts", "/dashboard/auth-users"] as const] : []),
+    ...(isSuperAdmin(ctx.access) ? [["JABIYEN Admin", "/dashboard/jabiyen"] as const] : []),
   ];
   return (
     <div className="shell">

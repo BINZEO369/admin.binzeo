@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <script src="/jabiyen-admin/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Hero Banners Management | JAYENWARE Admin</title>
+    <meta name="description" content="Manage primary and secondary hero banners for JAYENWARE">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#1d1d1f">
+    <link rel="icon" type="image/png" sizes="32x32" href="/jabiyen-admin/logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/jabiyen-admin/logo.png">
+    <link rel="apple-touch-icon" href="/jabiyen-admin/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d1d1f',
+                        accent: '#86868b',
+                        soft: '#f5f5f7',
+                        blue: '#007aff'
+                    },
+                    fontFamily: {
+                        sans: ["'Inter', 'sans-serif'"],
+                        serif: ["'Manrope', 'sans-serif'"],
+                        mono: ["'Sora', 'sans-serif'"]
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --primary: #1d1d1f;
+            --accent: #86868b;
+            --soft: #f5f5f7;
+            --blue: #007aff;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #1d1d1f;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Admin Layout */
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #fafafa;
+            border-right: 1px solid #e5e5ea;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 40;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid #e5e5ea;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            gap: 16px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (min-width: 1025px) {
+            .main-content { margin-left: var(--sidebar-width); }
+        }
+
+        /* Page Action Header with Tabs */
+        .page-header-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5ea;
+            padding: 40px 24px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .page-header-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.01em;
+            margin: 0 0 10px 0;
+        }
+
+        /* Segmented Control / Tabs */
+        .segmented-control {
+            display: inline-flex;
+            background: #f5f5f7;
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        .segment-btn {
+            padding: 10px 28px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--accent);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .segment-btn.active {
+            background: #ffffff;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px; padding: 10px 24px; border-radius: 50px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+            border: none; font-family: 'Inter', sans-serif;
+            text-decoration: none; white-space: nowrap; min-height: 42px;
+        }
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .btn-primary:hover, .btn-primary:active { background: #333; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+        .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid #d1d1d6; }
+        .btn-outline:hover, .btn-outline:active { border-color: var(--primary); background: #f5f5f7; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-danger:hover, .btn-danger:active { background: #b91c1c; }
+
+        /* Content Area */
+        .content-area {
+            flex: 1; padding: 30px 24px; max-width: 1400px;
+            width: 100%; margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+        }
+        .section-title {
+            font-family: 'Manrope', sans-serif; font-size: 18px;
+            font-weight: 700; color: var(--primary); margin: 0;
+        }
+        .section-subtitle {
+            font-size: 13px; color: var(--accent); margin: 4px 0 0;
+        }
+
+        /* Table Components */
+        .table-container {
+            background: #ffffff; border: 1px solid #e5e5ea;
+            border-radius: 16px; overflow: hidden; margin-bottom: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+        table { width: 100%; border-collapse: collapse; min-width: 750px; }
+        thead { background: #f8f8fa; border-bottom: 1px solid #e5e5ea; }
+        th { padding: 14px 16px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); white-space: nowrap; }
+        td { padding: 14px 16px; font-size: 13px; color: var(--primary); border-bottom: 1px solid #f0f0f5; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafafa; }
+
+        .hero-thumb { width: 68px; height: 44px; border-radius: 8px; object-fit: cover; background: #e5e5ea; border: 1px solid #e5e5ea; }
+
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .status-badge.active { background: #e6fff0; color: #059669; }
+        .status-badge.inactive { background: #fef2f2; color: #dc2626; }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .status-dot.active { background: #059669; }
+        .status-dot.inactive { background: #dc2626; }
+
+        .actions-cell { display: flex; gap: 8px; align-items: center; }
+        .action-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e5e5ea; background: #fff; color: #555; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; font-size: 13px; flex-shrink: 0; }
+        .action-btn:hover, .action-btn:active { background: #f5f5f7; border-color: #d1d1d6; color: var(--primary); transform: scale(1.05); }
+        .action-btn.edit:hover { background: #eff6ff; border-color: #bfdbfe; color: #2563eb; }
+        .action-btn.delete:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+        .action-btn.toggle:hover { background: #f0fdf4; border-color: #bbf7d0; color: #059669; }
+
+        /* Modal Settings */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.25s ease; }
+        .modal-overlay.show { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal { background: #fff; border-radius: 20px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid #e5e5ea; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: #fff; z-index: 10; }
+        .modal-title { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); margin: 0; }
+        .modal-close { width: 36px; height: 36px; border-radius: 50%; background: #f5f5f7; border: none; color: #666; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; font-size: 16px; }
+        .modal-close:hover { background: #e8e8ed; color: var(--primary); }
+        .modal-body { padding: 24px; flex: 1; }
+        .modal-footer { padding: 16px 24px; display: flex; gap: 12px; justify-content: flex-end; border-top: 1px solid #e5e5ea; position: sticky; bottom: 0; background: #fff; z-index: 10; }
+
+        /* Form Controls */
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .form-input, .form-textarea, .form-select { width: 100%; padding: 12px 14px; border: 1.5px solid #e5e5ea; border-radius: 12px; font-size: 16px; font-family: 'Inter', sans-serif; color: var(--primary); background: #fafafa; transition: all 0.2s ease; outline: none; -webkit-appearance: none; }
+        @media (min-width: 640px) { .form-input, .form-textarea, .form-select { font-size: 14px; } }
+        .form-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(29, 29, 31, 0.08); }
+        .form-hint { font-size: 12px; color: var(--accent); margin-top: 6px; }
+        .form-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 640px) { .form-row { grid-template-columns: 1fr 1fr; } }
+
+        .form-check { display: flex; align-items: center; gap: 10px; cursor: pointer; padding-top: 6px; }
+        .form-check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; border-radius: 6px; }
+        .form-check label { font-size: 14px; font-weight: 500; color: var(--primary); cursor: pointer; }
+
+        /* Toasts, Overlays & Empty States */
+        .toast-container { position: fixed; top: 20px; right: 20px; left: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; pointer-events: none; align-items: center; }
+        @media (min-width: 640px) { .toast-container { left: auto; align-items: flex-end; } }
+        .toast { padding: 14px 20px; border-radius: 14px; font-size: 13px; font-weight: 600; color: #fff; animation: slideInDown 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); max-width: 380px; width: 100%; display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+        .toast.success { background: #059669; }
+        .toast.error { background: #dc2626; }
+        .toast.info { background: #2563eb; }
+        @keyframes slideInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 150; align-items: center; justify-content: center; padding: 20px; }
+        .confirm-overlay.show { display: flex; }
+        .confirm-dialog { background: #fff; border-radius: 20px; padding: 28px; max-width: 400px; width: 100%; text-align: center; animation: slideUp 0.25s ease; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .confirm-icon { width: 56px; height: 56px; border-radius: 50%; background: #fef2f2; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 24px; color: #dc2626; }
+        .confirm-title { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); margin: 0 0 8px; }
+        .confirm-text { font-size: 14px; color: var(--accent); margin: 0 0 24px; line-height: 1.5; }
+        .confirm-actions { display: flex; gap: 12px; justify-content: center; }
+        .confirm-actions .btn { flex: 1; }
+
+        .empty-state { text-align: center; padding: 60px 20px; display: none; }
+        .empty-state-icon { width: 72px; height: 72px; border-radius: 50%; background: #f5f5f7; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 28px; color: #d1d1d6; }
+        .empty-state h3 { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); margin: 0 0 8px; }
+        .empty-state p { font-size: 14px; color: var(--accent); margin: 0 0 24px; }
+
+        .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 6px; display: inline-block; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        /* Responsive Settings */
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+        @media (max-width: 639px) {
+            .content-area { padding: 16px 12px; }
+            .page-header-bar { padding: 40px 16px 24px; }
+            .page-header-bar .btn { width: 100%; max-width: 300px; }
+            .segmented-control { width: 100%; display: flex; }
+            .segment-btn { flex: 1; padding: 10px 8px; font-size: 13px; }
+            .modal-overlay { align-items: flex-end; padding: 0; }
+            .modal { max-width: 100%; border-radius: 24px 24px 0 0; max-height: 85vh; margin: 0; }
+            .modal-footer { flex-direction: column-reverse; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+            .modal-footer .btn { width: 100%; }
+            .actions-cell { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="admin-layout">
+
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content" id="mainContent">
+
+            <header class="top-bar" id="topBar"></header>
+
+            <div class="page-header-bar">
+                <h1 class="page-header-title">Banner Management</h1>
+
+                <div class="segmented-control">
+                    <button class="segment-btn active" id="tabPrimary" onclick="switchTab('primary')">Primary Banners</button>
+                    <button class="segment-btn" id="tabSecondary" onclick="switchTab('secondary')">Secondary Banners</button>
+                </div>
+
+                <button class="btn btn-primary" onclick="openCreateModal()">
+                    <i class="fa-solid fa-plus"></i>
+                    <span id="addBtnText">Add Primary Banner</span>
+                </button>
+            </div>
+
+            <div class="content-area">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title" id="sectionTitle">Primary Hero Banners</h2>
+                        <p class="section-subtitle" id="sectionSubtitle">Manage your homepage primary slider banners</p>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;background:#f5f5f7;padding:6px 14px;border-radius:30px;">
+                        <span style="font-size:13px;font-weight:600;color:var(--accent);">Total:</span>
+                        <span style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:800;color:var(--primary);" id="totalCount">0</span>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Image</th>
+                                    <th>Title</th>
+                                    <th>Subtitle</th>
+                                    <th>CTA</th>
+                                    <th>Order</th>
+                                    <th>Status</th>
+                                    <th style="text-align:right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="heroTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <div class="empty-state" id="emptyState">
+                        <div class="empty-state-icon">
+                            <i class="fa-solid fa-images"></i>
+                        </div>
+                        <h3 id="emptyTitle">No Banners Yet</h3>
+                        <p id="emptySubtitle">Create your first banner to display on the slider.</p>
+                        <button class="btn btn-primary" onclick="openCreateModal()">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Create First Banner</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create/Edit Modal -->
+    <div class="modal-overlay" id="heroModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Add New Banner</h3>
+                <button class="modal-close" onclick="closeModal()" aria-label="Close">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="heroForm" onsubmit="return false;">
+                    <input type="hidden" id="heroId" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">Title *</label>
+                        <input type="text" class="form-input" id="heroTitle" placeholder="Enter banner title" required maxlength="200">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Subtitle</label>
+                        <input type="text" class="form-input" id="heroSubtitle" placeholder="Enter banner subtitle" maxlength="300">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Image URL *</label>
+                        <input type="url" class="form-input" id="heroImage" placeholder="https://example.com/image.jpg" required>
+                        <p class="form-hint" id="imageHint">Enter a direct image URL (recommended: 1920x800px)</p>
+                        <div style="margin-top:10px;border-radius:12px;overflow:hidden;background:#f5f5f7;min-height:100px;display:flex;align-items:center;justify-content:center;border:1px dashed #d1d1d6;" id="imagePreviewContainer">
+                            <span style="color:#a1a1a6;font-size:13px;">Image preview will appear here</span>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">CTA Button Text</label>
+                            <input type="text" class="form-input" id="heroCtaText" placeholder="e.g., Shop Now" maxlength="100">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">CTA Link</label>
+                            <input type="text" class="form-input" id="heroCtaLink" placeholder="/products or https://..." maxlength="500">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-input" id="heroSortOrder" placeholder="0" value="0" min="0" max="999">
+                            <p class="form-hint">Lower numbers appear first</p>
+                        </div>
+                        <div class="form-group" style="display:flex;align-items:center;padding-top:16px;">
+                            <div class="form-check">
+                                <input type="checkbox" id="heroIsActive" checked>
+                                <label for="heroIsActive">Active Status</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveHero()" id="saveBtn">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Save Banner</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="confirm-overlay" id="deleteConfirm">
+        <div class="confirm-dialog">
+            <div class="confirm-icon">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="confirm-title">Delete Banner?</h3>
+            <p class="confirm-text">Are you sure you want to delete "<span id="deleteItemName" style="font-weight:700;color:var(--primary);"></span>"? This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button class="btn btn-outline" onclick="closeDeleteConfirm()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/jabiyen-admin/components.js"></script>
+
+    <script>
+        (function() {
+            const API_BASE_URL = window.location.origin;
+
+            // State Management
+            let activeTab = 'primary';
+            let currentHeroes = [];
+            let deleteTargetId = null;
+            let editingHeroId = null;
+
+            // API Endpoints
+            const endpoints = {
+                primary: '/api/jabiyen-admin/admin/hero',
+                secondary: '/api/jabiyen-admin/admin/hero-secondary'
+            };
+
+            // ✅ Get admin token from localStorage
+            function getAdminToken() {
+                // Check admin session in localStorage
+                const stored = localStorage.getItem('jayenware_admin_session');
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (parsed && parsed.access_token) {
+                            return parsed.access_token;
+                        }
+                    } catch(e) {
+                        console.error('Failed to parse admin session:', e);
+                    }
+                }
+
+                // Check sessionStorage
+                const sessionStored = sessionStorage.getItem('jayenware_admin_session');
+                if (sessionStored) {
+                    try {
+                        const sessionParsed = JSON.parse(sessionStored);
+                        if (sessionParsed && sessionParsed.access_token) {
+                            localStorage.setItem('jayenware_admin_session', JSON.stringify(sessionParsed));
+                            return sessionParsed.access_token;
+                        }
+                    } catch(e) {
+                        console.error('Failed to parse sessionStorage admin session:', e);
+                    }
+                }
+
+                return null;
+            }
+
+            // ✅ Check if admin is authenticated
+            function checkAdminAuth() {
+                const token = getAdminToken();
+                if (!token) {
+                    window.location.href ='/jabiyen-admin/signin.html?type=admin&message=admin_required';
+                    return false;
+                }
+                return true;
+            }
+
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+
+                const icons = {
+                    success: 'fa-check-circle',
+                    error: 'fa-exclamation-circle',
+                    info: 'fa-info-circle'
+                };
+                toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i> <span>${escapeHTML(message)}</span>`;
+
+                container.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    toast.style.transition = 'all 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3500);
+            }
+
+            // Tab Switching
+            function switchTab(tab) {
+                activeTab = tab;
+
+                document.getElementById('tabPrimary').classList.toggle('active', tab === 'primary');
+                document.getElementById('tabSecondary').classList.toggle('active', tab === 'secondary');
+
+                const isPrimary = tab === 'primary';
+                document.getElementById('addBtnText').textContent = isPrimary ? 'Add Primary Banner' : 'Add Secondary Banner';
+                document.getElementById('sectionTitle').textContent = isPrimary ? 'Primary Hero Banners' : 'Secondary Hero Banners';
+                document.getElementById('sectionSubtitle').textContent = isPrimary ? 'Manage your homepage primary slider banners' : 'Manage your secondary banner slider content';
+                document.getElementById('emptyTitle').textContent = isPrimary ? 'No Primary Banners Yet' : 'No Secondary Banners Yet';
+                document.getElementById('imageHint').textContent = isPrimary ? 'Enter a direct image URL (recommended: 1920x800px)' : 'Enter a direct image URL (recommended: 1200x600px)';
+
+                loadHeroes();
+            }
+
+            // Modal Functions
+            function openCreateModal() {
+                editingHeroId = null;
+                document.getElementById('modalTitle').textContent = activeTab === 'primary' ? 'Add Primary Banner' : 'Add Secondary Banner';
+                document.getElementById('heroId').value = '';
+                document.getElementById('heroTitle').value = '';
+                document.getElementById('heroSubtitle').value = '';
+                document.getElementById('heroImage').value = '';
+                document.getElementById('heroCtaText').value = '';
+                document.getElementById('heroCtaLink').value = '';
+                document.getElementById('heroSortOrder').value = '0';
+                document.getElementById('heroIsActive').checked = true;
+                document.getElementById('saveBtn').innerHTML = '<i class="fa-solid fa-check"></i><span>Save Banner</span>';
+                resetImagePreview();
+                document.getElementById('heroModal').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function openEditModal(hero) {
+                editingHeroId = hero.id;
+                document.getElementById('modalTitle').textContent = activeTab === 'primary' ? 'Edit Primary Banner' : 'Edit Secondary Banner';
+                document.getElementById('heroId').value = hero.id;
+                document.getElementById('heroTitle').value = hero.title || '';
+                document.getElementById('heroSubtitle').value = hero.subtitle || '';
+                document.getElementById('heroImage').value = hero.img || '';
+                document.getElementById('heroCtaText').value = hero.cta_text || '';
+                document.getElementById('heroCtaLink').value = hero.cta_link || '';
+                document.getElementById('heroSortOrder').value = hero.sort_order || 0;
+                document.getElementById('heroIsActive').checked = hero.is_active;
+                document.getElementById('saveBtn').innerHTML = '<i class="fa-solid fa-check"></i><span>Update Banner</span>';
+                updateImagePreview(hero.img);
+                document.getElementById('heroModal').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                document.getElementById('heroModal').classList.remove('show');
+                resetImagePreview();
+                document.body.style.overflow = '';
+            }
+
+            function updateImagePreview(url) {
+                const container = document.getElementById('imagePreviewContainer');
+                if (url) {
+                    container.innerHTML = `<img src="${escapeHTML(url)}" alt="Preview" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;" onerror="this.parentElement.innerHTML='<span style=color:#dc2626;font-size:13px;><i class=\\'fa-solid fa-triangle-exclamation\\'></i> Failed to load image</span>'">`;
+                } else {
+                    resetImagePreview();
+                }
+            }
+
+            function resetImagePreview() {
+                document.getElementById('imagePreviewContainer').innerHTML = '<span style="color:#a1a1a6;font-size:13px;">Image preview will appear here</span>';
+            }
+
+            // Delete Confirmation
+            function openDeleteConfirm(id, title) {
+                deleteTargetId = id;
+                document.getElementById('deleteItemName').textContent = title || 'Untitled Banner';
+                document.getElementById('deleteConfirm').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeDeleteConfirm() {
+                deleteTargetId = null;
+                document.getElementById('deleteConfirm').classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            async function confirmDelete() {
+                if (!deleteTargetId) return;
+
+                const token = getAdminToken();
+                if (!token) {
+                    showToast('Session expired. Please login again.', 'error');
+                    window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                    return;
+                }
+
+                const endpoint = endpoints[activeTab];
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}${endpoint}/${deleteTargetId}`, {
+                        method: 'DELETE',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        showToast('Banner deleted successfully', 'success');
+                        closeDeleteConfirm();
+                        loadHeroes();
+                    } else {
+                        throw new Error(data.error || 'Failed to delete banner');
+                    }
+                } catch (error) {
+                    showToast(error.message || 'Failed to delete banner', 'error');
+                    closeDeleteConfirm();
+                }
+            }
+
+            // Toggle Status
+            async function toggleHeroStatus(id) {
+                const token = getAdminToken();
+                if (!token) {
+                    showToast('Session expired. Please login again.', 'error');
+                    window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                    return;
+                }
+
+                const endpoint = endpoints[activeTab];
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}${endpoint}/${id}/toggle`, {
+                        method: 'PATCH',
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        showToast(`Banner ${data.banner.is_active ? 'activated' : 'deactivated'} successfully`, 'success');
+                        loadHeroes();
+                    } else {
+                        throw new Error(data.error || 'Failed to toggle status');
+                    }
+                } catch (error) {
+                    showToast(error.message || 'Failed to update status', 'error');
+                }
+            }
+
+            // Save Hero (Create/Update)
+            async function saveHero() {
+                const title = document.getElementById('heroTitle').value.trim();
+                const image = document.getElementById('heroImage').value.trim();
+
+                if (!title) {
+                    showToast('Title is required', 'error');
+                    return;
+                }
+                if (!image) {
+                    showToast('Image URL is required', 'error');
+                    return;
+                }
+
+                const token = getAdminToken();
+                if (!token) {
+                    showToast('Session expired. Please login again.', 'error');
+                    window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                    return;
+                }
+
+                const heroData = {
+                    title: title,
+                    subtitle: document.getElementById('heroSubtitle').value.trim(),
+                    img: image,
+                    cta_text: document.getElementById('heroCtaText').value.trim(),
+                    cta_link: document.getElementById('heroCtaLink').value.trim(),
+                    sort_order: parseInt(document.getElementById('heroSortOrder').value) || 0,
+                    is_active: document.getElementById('heroIsActive').checked
+                };
+
+                const isEditing = !!editingHeroId;
+                const baseEndpoint = endpoints[activeTab];
+                const url = isEditing ? `${API_BASE_URL}${baseEndpoint}/${editingHeroId}` : `${API_BASE_URL}${baseEndpoint}`;
+                const method = isEditing ? 'PUT' : 'POST';
+
+                // Disable save button
+                const saveBtn = document.getElementById('saveBtn');
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Saving...</span>';
+
+                try {
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(heroData)
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok && data.success) {
+                        showToast(isEditing ? 'Banner updated successfully' : 'Banner created successfully', 'success');
+                        closeModal();
+                        loadHeroes();
+                    } else if (response.status === 401 || response.status === 403) {
+                        showToast('Session expired. Please login again.', 'error');
+                        localStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                    } else {
+                        throw new Error(data.error || 'Failed to save banner');
+                    }
+                } catch (error) {
+                    showToast(error.message || 'Failed to save banner', 'error');
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>' + (isEditing ? 'Update Banner' : 'Save Banner') + '</span>';
+                }
+            }
+
+            // Load Heroes
+            async function loadHeroes() {
+                const token = getAdminToken();
+                if (!token) {
+                    showToast('Session expired. Please login again.', 'error');
+                    window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                    return;
+                }
+
+                const tbody = document.getElementById('heroTableBody');
+                const emptyState = document.getElementById('emptyState');
+                const endpoint = endpoints[activeTab];
+
+                // Show Skeleton Loader
+                tbody.innerHTML = `
+                    <tr>
+                        <td><div class="skeleton" style="width:68px;height:44px;"></div></td>
+                        <td><div class="skeleton" style="width:140px;height:16px;"></div></td>
+                        <td><div class="skeleton" style="width:110px;height:14px;"></div></td>
+                        <td><div class="skeleton" style="width:80px;height:14px;"></div></td>
+                        <td><div class="skeleton" style="width:30px;height:14px;"></div></td>
+                        <td><div class="skeleton" style="width:65px;height:24px;border-radius:20px;"></div></td>
+                        <td><div class="skeleton" style="width:110px;height:36px;margin-left:auto;"></div></td>
+                    </tr>
+                `;
+                emptyState.style.display = 'none';
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+                        headers: {
+                            'Authorization': `Bearer ${token}`,
+                            'Accept': 'application/json'
+                        }
+                    });
+
+                    if (response.status === 401 || response.status === 403) {
+                        showToast('Session expired. Please login again.', 'error');
+                        localStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                        return;
+                    }
+
+                    if (!response.ok) throw new Error('Failed to load banners');
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        currentHeroes = data.banners || [];
+                        renderHeroesTable();
+                        document.getElementById('totalCount').textContent = currentHeroes.length;
+                    } else {
+                        throw new Error(data.error || 'Failed to load data');
+                    }
+                } catch (error) {
+                    console.error(`Failed to load ${activeTab} heroes:`, error);
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:#dc2626;"><i class="fa-solid fa-exclamation-circle"></i> Failed to load banners. <button onclick="loadHeroes()" style="background:none;border:none;color:#007aff;text-decoration:underline;cursor:pointer;font-weight:600;">Retry</button></td></tr>`;
+                    document.getElementById('totalCount').textContent = '0';
+                }
+            }
+
+            function renderHeroesTable() {
+                const tbody = document.getElementById('heroTableBody');
+                const emptyState = document.getElementById('emptyState');
+
+                if (currentHeroes.length === 0) {
+                    tbody.innerHTML = '';
+                    emptyState.style.display = 'block';
+                    return;
+                }
+
+                emptyState.style.display = 'none';
+
+                tbody.innerHTML = currentHeroes.map(hero => `
+                    <tr>
+                        <td>
+                            ${hero.img
+                                ? `<img src="${escapeHTML(hero.img)}" alt="${escapeHTML(hero.title || '')}" class="hero-thumb" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">`
+                                : ''
+                            }
+                            <div style="width:68px;height:44px;border-radius:8px;background:#e5e5ea;display:${hero.img ? 'none' : 'flex'};align-items:center;justify-content:center;color:#999;font-size:10px;font-weight:600;">NO IMG</div>
+                        </td>
+                        <td><span style="font-weight:600;color:var(--primary);display:block;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(hero.title || '-')}</span></td>
+                        <td><span style="color:var(--accent);font-size:12px;display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(hero.subtitle || '-')}</span></td>
+                        <td>
+                            ${hero.cta_text
+                                ? `<span style="font-size:12px;font-weight:500;background:#f5f5f7;padding:4px 8px;border-radius:6px;display:inline-block;">${escapeHTML(hero.cta_text)} ${hero.cta_link ? '→' : ''}</span>`
+                                : '<span style="color:#d1d1d6;">-</span>'
+                            }
+                        </td>
+                        <td><span style="font-family:'Sora',monospace;font-size:13px;font-weight:600;">${hero.sort_order || 0}</span></td>
+                        <td>
+                            <span class="status-badge ${hero.is_active ? 'active' : 'inactive'}">
+                                <span class="status-dot ${hero.is_active ? 'active' : 'inactive'}"></span>
+                                ${hero.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="action-btn edit" onclick="openEditModal(${JSON.stringify(hero).replace(/"/g, '&quot;')})" title="Edit Banner"><i class="fa-solid fa-pen"></i></button>
+                                <button class="action-btn toggle" onclick="toggleHeroStatus(${hero.id})" title="${hero.is_active ? 'Deactivate' : 'Activate'}"><i class="fa-solid fa-${hero.is_active ? 'eye-slash' : 'eye'}"></i></button>
+                                <button class="action-btn delete" onclick="openDeleteConfirm(${hero.id}, '${escapeHTML(hero.title || 'Untitled').replace(/'/g, "\\'")}')" title="Delete Banner"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            function escapeHTML(str) {
+                if (!str) return '';
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // Make functions globally accessible
+            window.switchTab = switchTab;
+            window.openCreateModal = openCreateModal;
+            window.openEditModal = openEditModal;
+            window.closeModal = closeModal;
+            window.openDeleteConfirm = openDeleteConfirm;
+            window.closeDeleteConfirm = closeDeleteConfirm;
+            window.confirmDelete = confirmDelete;
+            window.toggleHeroStatus = toggleHeroStatus;
+            window.saveHero = saveHero;
+            window.loadHeroes = loadHeroes;
+
+            // Initialize
+            document.addEventListener('DOMContentLoaded', () => {
+                // Check admin authentication
+                if (!checkAdminAuth()) return;
+
+                // Image preview on input
+                const imageInput = document.getElementById('heroImage');
+                if (imageInput) {
+                    imageInput.addEventListener('input', () => updateImagePreview(imageInput.value.trim()));
+                }
+
+                // Close modals on overlay click
+                document.getElementById('heroModal').addEventListener('click', function(e) {
+                    if (e.target === this) closeModal();
+                });
+                document.getElementById('deleteConfirm').addEventListener('click', function(e) {
+                    if (e.target === this) closeDeleteConfirm();
+                });
+
+                // Close modals on Escape key
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        closeModal();
+                        closeDeleteConfirm();
+                    }
+                });
+
+                // Initialize components if available
+                if (window.JAYENWARE && window.JAYENWARE.Components) {
+                    JAYENWARE.Components.initAll({
+                        sidebarSelector: '#sidebar',
+                        topBarSelector: '#topBar'
+                    });
+                    JAYENWARE.Components.onLogout(function() {
+                        localStorage.removeItem('jayenware_admin_session');
+                        sessionStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/dashboard.html';
+                    });
+                }
+
+                // Load primary tab by default
+                switchTab('primary');
+            });
+
+        })();
+    </script>
+</body>
+</html>

@@ -4,7 +4,7 @@ const API_TIMEOUT_MS = 5_000;
 
 type ApiEnvelope = {
   success?: boolean;
-  data?: { service?: string; status?: string; access?: { is_active?: boolean } };
+  data?: { service?: string; status?: string; access?: { is_active?: boolean; roles?: string[] } };
 };
 
 function centralBase(): string | null {
@@ -28,6 +28,17 @@ function unavailable() {
         "Retry-After": "15",
       },
     },
+  );
+}
+function jabiyenApiDenied(status: 401 | 403 | 404) {
+  const message = status === 401
+    ? "Active BINZEO super-admin session required"
+    : status === 403
+      ? "BINZEO super-admin access required"
+      : "Not found";
+  return NextResponse.json(
+    { success: false, error: message },
+    { status, headers: { "Cache-Control": "private, no-store, max-age=0" } },
   );
 }
 
@@ -64,9 +75,11 @@ export async function middleware(req: NextRequest) {
   }
 
   const pathname = req.nextUrl.pathname;
-  const isDashboard = pathname.startsWith("/dashboard");
+  const isDashboard = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
   const isLogin = pathname === "/login";
-  if (!isDashboard && !isLogin) return NextResponse.next();
+  const isJabiyenModule = pathname === "/jabiyen-admin" || pathname.startsWith("/jabiyen-admin/");
+  const isJabiyenApi = pathname === "/api/jabiyen-admin" || pathname.startsWith("/api/jabiyen-admin/");
+  if (!isDashboard && !isLogin && !isJabiyenModule && !isJabiyenApi) return NextResponse.next();
 
   let adminResponse: Response;
   try {
@@ -76,27 +89,54 @@ export async function middleware(req: NextRequest) {
   }
 
   if (adminResponse.status >= 500 || adminResponse.status === 429) return unavailable();
+  if (!adminResponse.ok && adminResponse.status !== 401 && adminResponse.status !== 403) return unavailable();
+
+  let result: ApiEnvelope | null = null;
+  if (adminResponse.ok) {
+    try {
+      result = await adminResponse.json() as ApiEnvelope;
+    } catch {
+      return unavailable();
+    }
+  }
   const response = NextResponse.next();
+  if (isJabiyenModule || isJabiyenApi) {
+    response.headers.set("Cache-Control", "private, no-store, max-age=0");
+  }
   forwardCookies(adminResponse, response);
 
   if (adminResponse.ok) {
-    try {
-      const result = await adminResponse.json() as ApiEnvelope;
-      if (result.success !== true || result.data?.access?.is_active !== true) {
-        return isDashboard ? NextResponse.redirect(new URL("/login?error=not_admin", req.url)) : response;
-      }
-    } catch {
-      return unavailable();
+    const active = result?.success === true && result.data?.access?.is_active === true;
+    if (!active) {
+      if (isJabiyenApi) return jabiyenApiDenied(401);
+      return isDashboard || isJabiyenModule
+        ? NextResponse.redirect(new URL("/login?error=not_admin", req.url))
+        : response;
+    }
+    if ((isJabiyenModule || isJabiyenApi) && !result?.data?.access?.roles?.includes("super_admin")) {
+      if (isJabiyenApi) return jabiyenApiDenied(404);
+      const denied = new NextResponse("Not Found", {
+        status: 404,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
+      forwardCookies(adminResponse, denied);
+      return denied;
     }
     if (isLogin) return NextResponse.redirect(new URL("/dashboard", req.url));
     return response;
   }
 
-  if (adminResponse.status !== 401 && adminResponse.status !== 403) return unavailable();
-  if (isDashboard) return NextResponse.redirect(new URL("/login", req.url));
+  if (isJabiyenApi) return jabiyenApiDenied(401);
+  if (isDashboard || isJabiyenModule) return NextResponse.redirect(new URL("/login", req.url));
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api|.*\\..*).*)"],
+  matcher: [
+    "/jabiyen-admin",
+    "/jabiyen-admin/:path*",
+    "/api/jabiyen-admin",
+    "/api/jabiyen-admin/:path*",
+    "/((?!_next/static|_next/image|favicon.ico|api|.*\\..*).*)",
+  ],
 };

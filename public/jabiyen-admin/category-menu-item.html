@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <script src="/jabiyen-admin/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Categories, Subcategories & Menu Items | JAYENWARE Admin</title>
+    <meta name="description" content="Manage categories, subcategories, and menu items for JAYENWARE">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#1d1d1f">
+    <link rel="icon" type="image/png" sizes="32x32" href="/jabiyen-admin/logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/jabiyen-admin/logo.png">
+    <link rel="apple-touch-icon" href="/jabiyen-admin/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d1d1f',
+                        accent: '#86868b',
+                        soft: '#f5f5f7',
+                        blue: '#007aff'
+                    },
+                    fontFamily: {
+                        sans: ["'Inter', 'sans-serif'"],
+                        serif: ["'Manrope', 'sans-serif'"],
+                        mono: ["'Sora', 'sans-serif'"]
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --primary: #1d1d1f;
+            --accent: #86868b;
+            --soft: #f5f5f7;
+            --blue: #007aff;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #1d1d1f;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #fafafa;
+            border-right: 1px solid #e5e5ea;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 40;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid #e5e5ea;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            gap: 16px;
+        }
+
+        .main-content {
+            flex: 1;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (min-width: 1025px) {
+            .main-content { margin-left: var(--sidebar-width); }
+        }
+
+        .page-header-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5ea;
+            padding: 40px 24px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .page-header-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.01em;
+            margin: 0 0 4px 0;
+        }
+
+        .page-header-subtitle {
+            font-size: 14px;
+            color: var(--accent);
+            margin: 0 0 12px 0;
+            font-weight: 400;
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            display: flex;
+            gap: 4px;
+            background: #f5f5f7;
+            padding: 4px;
+            border-radius: 50px;
+            margin-top: 8px;
+        }
+
+        .tab-btn {
+            padding: 10px 24px;
+            border-radius: 50px;
+            border: none;
+            background: transparent;
+            color: var(--accent);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: var(--primary);
+            background: rgba(255,255,255,0.5);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px; padding: 10px 24px; border-radius: 50px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+            border: none; font-family: 'Inter', sans-serif;
+            text-decoration: none; white-space: nowrap; min-height: 42px;
+        }
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .btn-primary:hover, .btn-primary:active { background: #333; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+        .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid #d1d1d6; }
+        .btn-outline:hover, .btn-outline:active { border-color: var(--primary); background: #f5f5f7; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-danger:hover, .btn-danger:active { background: #b91c1c; }
+        .btn-sm { padding: 6px 14px; font-size: 12px; min-height: 32px; }
+
+        .content-area {
+            flex: 1; padding: 30px 24px; max-width: 1400px;
+            width: 100%; margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+        }
+        .section-title {
+            font-family: 'Manrope', sans-serif; font-size: 18px;
+            font-weight: 700; color: var(--primary); margin: 0;
+        }
+        .section-subtitle {
+            font-size: 13px; color: var(--accent); margin: 4px 0 0;
+        }
+
+        .table-container {
+            background: #ffffff; border: 1px solid #e5e5ea;
+            border-radius: 16px; overflow: hidden; margin-bottom: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        thead { background: #f8f8fa; border-bottom: 1px solid #e5e5ea; }
+        th { padding: 14px 16px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); white-space: nowrap; }
+        td { padding: 14px 16px; font-size: 13px; color: var(--primary); border-bottom: 1px solid #f0f0f5; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafafa; }
+
+        .img-thumb {
+            width: 48px; height: 48px; border-radius: 10px;
+            background: #f5f5f7; display: flex; align-items: center;
+            justify-content: center; border: 1px solid #e5e5ea;
+            overflow: hidden; flex-shrink: 0;
+        }
+        .img-thumb img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .img-thumb i {
+            color: #d1d1d6; font-size: 18px;
+        }
+
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .status-badge.active { background: #e6fff0; color: #059669; }
+        .status-badge.inactive { background: #fef2f2; color: #dc2626; }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .status-dot.active { background: #059669; }
+        .status-dot.inactive { background: #dc2626; }
+
+        .actions-cell { display: flex; gap: 8px; align-items: center; }
+        .action-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e5e5ea; background: #fff; color: #555; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; font-size: 13px; flex-shrink: 0; }
+        .action-btn:hover, .action-btn:active { background: #f5f5f7; border-color: #d1d1d6; color: var(--primary); transform: scale(1.05); }
+        .action-btn.edit:hover { background: #eff6ff; border-color: #bfdbfe; color: #2563eb; }
+        .action-btn.delete:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+        .action-btn.toggle:hover { background: #f0fdf4; border-color: #bbf7d0; color: #059669; }
+        .action-btn.meta:hover { background: #fefce8; border-color: #fef08a; color: #ca8a04; }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.25s ease; }
+        .modal-overlay.show { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal { background: #fff; border-radius: 20px; width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid #e5e5ea; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: #fff; z-index: 10; }
+        .modal-title { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); margin: 0; }
+        .modal-close { width: 36px; height: 36px; border-radius: 50%; background: #f5f5f7; border: none; color: #666; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; font-size: 16px; }
+        .modal-close:hover { background: #e8e8ed; color: var(--primary); }
+        .modal-body { padding: 24px; flex: 1; }
+        .modal-footer { padding: 16px 24px; display: flex; gap: 12px; justify-content: flex-end; border-top: 1px solid #e5e5ea; position: sticky; bottom: 0; background: #fff; z-index: 10; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .form-input, .form-textarea, .form-select { width: 100%; padding: 12px 14px; border: 1.5px solid #e5e5ea; border-radius: 12px; font-size: 16px; font-family: 'Inter', sans-serif; color: var(--primary); background: #fafafa; transition: all 0.2s ease; outline: none; -webkit-appearance: none; }
+        @media (min-width: 640px) { .form-input, .form-textarea, .form-select { font-size: 14px; } }
+        .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(29, 29, 31, 0.08); }
+        .form-textarea { resize: vertical; min-height: 80px; }
+        .form-hint { font-size: 12px; color: var(--accent); margin-top: 6px; }
+        .form-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 640px) { .form-row { grid-template-columns: 1fr 1fr; } }
+
+        .form-check { display: flex; align-items: center; gap: 10px; cursor: pointer; padding-top: 6px; }
+        .form-check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; border-radius: 6px; }
+        .form-check label { font-size: 14px; font-weight: 500; color: var(--primary); cursor: pointer; }
+
+        .collapsible-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 0; cursor: pointer; user-select: none;
+            border-bottom: 1px solid #e5e5ea; margin-bottom: 16px;
+        }
+        .collapsible-header h4 {
+            font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700;
+            color: var(--primary); margin: 0; display: flex; align-items: center; gap: 8px;
+        }
+        .collapsible-header i { transition: transform 0.3s ease; color: var(--accent); }
+        .collapsible-header.open i { transform: rotate(180deg); }
+        .collapsible-content { display: none; }
+        .collapsible-content.open { display: block; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; left: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; pointer-events: none; align-items: center; }
+        @media (min-width: 640px) { .toast-container { left: auto; align-items: flex-end; } }
+        .toast { padding: 14px 20px; border-radius: 14px; font-size: 13px; font-weight: 600; color: #fff; animation: slideInDown 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); max-width: 380px; width: 100%; display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+        .toast.success { background: #059669; }
+        .toast.error { background: #dc2626; }
+        .toast.info { background: #2563eb; }
+        @keyframes slideInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 150; align-items: center; justify-content: center; padding: 20px; }
+        .confirm-overlay.show { display: flex; }
+        .confirm-dialog { background: #fff; border-radius: 20px; padding: 28px; max-width: 400px; width: 100%; text-align: center; animation: slideUp 0.25s ease; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .confirm-icon { width: 56px; height: 56px; border-radius: 50%; background: #fef2f2; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 24px; color: #dc2626; }
+        .confirm-title { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); margin: 0 0 8px; }
+        .confirm-text { font-size: 14px; color: var(--accent); margin: 0 0 24px; line-height: 1.5; }
+        .confirm-actions { display: flex; gap: 12px; justify-content: center; }
+        .confirm-actions .btn { flex: 1; }
+
+        .empty-state { text-align: center; padding: 60px 20px; display: none; }
+        .empty-state-icon { width: 72px; height: 72px; border-radius: 50%; background: #f5f5f7; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 28px; color: #d1d1d6; }
+        .empty-state h3 { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); margin: 0 0 8px; }
+        .empty-state p { font-size: 14px; color: var(--accent); margin: 0 0 24px; }
+
+        .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 6px; display: inline-block; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        .slug-display {
+            font-family: 'Sora', monospace; font-size: 11px; color: var(--accent);
+            max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            display: block; background: #f5f5f7; padding: 4px 8px; border-radius: 6px;
+        }
+
+        .badge-tag {
+            display: inline-block; padding: 3px 8px; border-radius: 12px;
+            font-size: 11px; font-weight: 600; white-space: nowrap;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+        @media (max-width: 639px) {
+            .content-area { padding: 16px 12px; }
+            .page-header-bar { padding: 40px 16px 24px; }
+            .tab-navigation { flex-wrap: wrap; justify-content: center; }
+            .tab-btn { font-size: 12px; padding: 8px 16px; }
+            .modal-overlay { align-items: flex-end; padding: 0; }
+            .modal { max-width: 100%; border-radius: 24px 24px 0 0; max-height: 85vh; margin: 0; }
+            .modal-footer { flex-direction: column-reverse; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+            .modal-footer .btn { width: 100%; }
+            .actions-cell { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="admin-layout">
+
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content" id="mainContent">
+
+            <header class="top-bar" id="topBar"></header>
+
+            <div class="page-header-bar">
+                <h1 class="page-header-title">Categories & Menu</h1>
+                <p class="page-header-subtitle">Manage categories, subcategories, and navigation menu items</p>
+
+                <div class="tab-navigation" id="tabNavigation">
+                    <button class="tab-btn active" data-tab="categories">
+                        <i class="fa-solid fa-layer-group"></i> Categories
+                    </button>
+                    <button class="tab-btn" data-tab="subcategories">
+                        <i class="fa-solid fa-folder-tree"></i> Subcategories
+                    </button>
+                    <button class="tab-btn" data-tab="menuitems">
+                        <i class="fa-solid fa-bars"></i> Menu Items
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-area">
+                <!-- Categories Tab -->
+                <div class="tab-content active" id="tab-categories">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">All Categories</h2>
+                            <p class="section-subtitle">Manage product categories with SEO metadata and media</p>
+                        </div>
+                        <div style="display:flex;gap:12px;align-items:center;">
+                            <div style="display:flex;align-items:center;background:#f5f5f7;padding:6px 14px;border-radius:30px;">
+                                <span style="font-size:13px;font-weight:600;color:var(--accent);">Total:</span>
+                                <span style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:800;color:var(--primary);margin-left:6px;" id="categoryTotalCount">0</span>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="openCategoryModal()">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add Category</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Name / Slug</th>
+                                        <th>Media</th>
+                                        <th>Order</th>
+                                        <th>Status</th>
+                                        <th style="text-align:right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoryTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="categoryEmptyState">
+                            <div class="empty-state-icon">
+                                <i class="fa-solid fa-layer-group"></i>
+                            </div>
+                            <h3>No Categories Yet</h3>
+                            <p>Create your first category to organize products.</p>
+                            <button class="btn btn-primary" onclick="openCategoryModal()">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add First Category</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subcategories Tab -->
+                <div class="tab-content" id="tab-subcategories">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">All Subcategories</h2>
+                            <p class="section-subtitle">Manage subcategories under parent categories</p>
+                        </div>
+                        <div style="display:flex;gap:12px;align-items:center;">
+                            <select class="form-select" id="subcategoryFilterCategory" style="width:auto;min-width:180px;" onchange="loadSubcategories()">
+                                <option value="">All Categories</option>
+                            </select>
+                            <div style="display:flex;align-items:center;background:#f5f5f7;padding:6px 14px;border-radius:30px;">
+                                <span style="font-size:13px;font-weight:600;color:var(--accent);">Total:</span>
+                                <span style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:800;color:var(--primary);margin-left:6px;" id="subcategoryTotalCount">0</span>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="openSubcategoryModal()">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add Subcategory</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Image</th>
+                                        <th>Name / Slug</th>
+                                        <th>Parent Category</th>
+                                        <th>Order</th>
+                                        <th>Status</th>
+                                        <th style="text-align:right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="subcategoryTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="subcategoryEmptyState">
+                            <div class="empty-state-icon">
+                                <i class="fa-solid fa-folder-tree"></i>
+                            </div>
+                            <h3>No Subcategories Yet</h3>
+                            <p>Create subcategories to further organize your products.</p>
+                            <button class="btn btn-primary" onclick="openSubcategoryModal()">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add First Subcategory</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Menu Items Tab -->
+                <div class="tab-content" id="tab-menuitems">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">All Menu Items</h2>
+                            <p class="section-subtitle">Manage navigation menu items with badges, icons, and links</p>
+                        </div>
+                        <div style="display:flex;gap:12px;align-items:center;">
+                            <div style="display:flex;align-items:center;background:#f5f5f7;padding:6px 14px;border-radius:30px;">
+                                <span style="font-size:13px;font-weight:600;color:var(--accent);">Total:</span>
+                                <span style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:800;color:var(--primary);margin-left:6px;" id="menuItemTotalCount">0</span>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="openMenuItemModal()">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add Menu Item</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Type</th>
+                                        <th>Link</th>
+                                        <th>Badge</th>
+                                        <th>Order</th>
+                                        <th>Status</th>
+                                        <th style="text-align:right;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="menuItemTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="empty-state" id="menuItemEmptyState">
+                            <div class="empty-state-icon">
+                                <i class="fa-solid fa-bars"></i>
+                            </div>
+                            <h3>No Menu Items Yet</h3>
+                            <p>Create menu items for your navigation.</p>
+                            <button class="btn btn-primary" onclick="openMenuItemModal()">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>Add First Menu Item</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Category Modal -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="categoryModalTitle">Add New Category</h3>
+                <button class="modal-close" onclick="closeCategoryModal()" aria-label="Close">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="categoryForm" onsubmit="return false;">
+                    <input type="hidden" id="categoryId" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">Category Name *</label>
+                        <input type="text" class="form-input" id="categoryName" placeholder="e.g., Electronics, Fashion" maxlength="200" required>
+                        <p class="form-hint">Slug will be auto-generated: category/category-name</p>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Image URL</label>
+                            <input type="url" class="form-input" id="categoryImageUrl" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Video URL</label>
+                            <input type="url" class="form-input" id="categoryVideoUrl" placeholder="https://example.com/video.mp4">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Image CTA Title</label>
+                            <input type="text" class="form-input" id="categoryImageCtaTitle" placeholder="e.g., Shop Now">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Image CTA Link</label>
+                            <input type="text" class="form-input" id="categoryImageCtaLink" placeholder="/category/slug">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-input" id="categorySortOrder" placeholder="0" value="0" min="0" max="999">
+                        </div>
+                        <div class="form-group" style="display:flex;align-items:center;padding-top:16px;">
+                            <div class="form-check">
+                                <input type="checkbox" id="categoryIsActive" checked>
+                                <label for="categoryIsActive">Active Status</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEO Metadata -->
+                    <div class="collapsible-header" id="categoryMetaCollapsibleHeader" onclick="toggleCategoryMetaSection()">
+                        <h4>
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            SEO Metadata
+                        </h4>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="collapsible-content" id="categoryMetaCollapsibleContent">
+                        <div class="form-group">
+                            <label class="form-label">Meta Title</label>
+                            <input type="text" class="form-input" id="categoryMetaTitle" placeholder="SEO meta title" maxlength="200">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Meta Description</label>
+                            <textarea class="form-textarea" id="categoryMetaDescription" placeholder="SEO meta description" maxlength="300" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Keywords</label>
+                            <input type="text" class="form-input" id="categoryKeywords" placeholder="keyword1, keyword2, keyword3" maxlength="500">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeCategoryModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveCategory()" id="categorySaveBtn">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Save Category</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subcategory Modal -->
+    <div class="modal-overlay" id="subcategoryModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="subcategoryModalTitle">Add New Subcategory</h3>
+                <button class="modal-close" onclick="closeSubcategoryModal()" aria-label="Close">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="subcategoryForm" onsubmit="return false;">
+                    <input type="hidden" id="subcategoryId" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">Parent Category *</label>
+                        <select class="form-select" id="subcategoryParentCategory" required>
+                            <option value="">Select Parent Category</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Subcategory Name *</label>
+                        <input type="text" class="form-input" id="subcategoryName" placeholder="e.g., Smartphones, T-Shirts" maxlength="200" required>
+                        <p class="form-hint">Slug will be auto-generated: category/parent-slug/subcategory-name</p>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Image URL</label>
+                            <input type="url" class="form-input" id="subcategoryImageUrl" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Video URL</label>
+                            <input type="url" class="form-input" id="subcategoryVideoUrl" placeholder="https://example.com/video.mp4">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-input" id="subcategorySortOrder" placeholder="0" value="0" min="0" max="999">
+                        </div>
+                        <div class="form-group" style="display:flex;align-items:center;padding-top:16px;">
+                            <div class="form-check">
+                                <input type="checkbox" id="subcategoryIsActive" checked>
+                                <label for="subcategoryIsActive">Active Status</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SEO Metadata -->
+                    <div class="collapsible-header" id="subcategoryMetaCollapsibleHeader" onclick="toggleSubcategoryMetaSection()">
+                        <h4>
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            SEO Metadata
+                        </h4>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="collapsible-content" id="subcategoryMetaCollapsibleContent">
+                        <div class="form-group">
+                            <label class="form-label">Meta Title</label>
+                            <input type="text" class="form-input" id="subcategoryMetaTitle" placeholder="SEO meta title" maxlength="200">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Meta Description</label>
+                            <textarea class="form-textarea" id="subcategoryMetaDescription" placeholder="SEO meta description" maxlength="300" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Keywords</label>
+                            <input type="text" class="form-input" id="subcategoryKeywords" placeholder="keyword1, keyword2, keyword3" maxlength="500">
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeSubcategoryModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveSubcategory()" id="subcategorySaveBtn">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Save Subcategory</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Item Modal -->
+    <div class="modal-overlay" id="menuItemModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="menuItemModalTitle">Add New Menu Item</h3>
+                <button class="modal-close" onclick="closeMenuItemModal()" aria-label="Close">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="menuItemForm" onsubmit="return false;">
+                    <input type="hidden" id="menuItemId" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">Menu Title *</label>
+                        <input type="text" class="form-input" id="menuItemTitle" placeholder="e.g., Home, Products, About Us" maxlength="200" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Subtitle</label>
+                        <input type="text" class="form-input" id="menuItemSubtitle" placeholder="Optional subtitle for mega menu" maxlength="200">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Link *</label>
+                        <input type="text" class="form-input" id="menuItemLink" placeholder="/products or https://example.com" maxlength="500" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Menu Type</label>
+                            <select class="form-select" id="menuItemType" onchange="handleMenuTypeChange()">
+                                <option value="link">Link</option>
+                                <option value="category">Category</option>
+                                <option value="subcategory">Subcategory</option>
+                                <option value="external">External</option>
+                                <option value="mega_menu">Mega Menu</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="menuItemParentGroup">
+                            <label class="form-label">Parent Menu Item</label>
+                            <select class="form-select" id="menuItemParentId">
+                                <option value="">None (Top Level)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row" id="menuItemCategoryGroup" style="display:none;">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="menuItemCategoryId">
+                                <option value="">Select Category</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="menuItemSubcategoryGroup" style="display:none;">
+                            <label class="form-label">Subcategory</label>
+                            <select class="form-select" id="menuItemSubcategoryId">
+                                <option value="">Select Subcategory</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Image URL</label>
+                            <input type="url" class="form-input" id="menuItemImageUrl" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Icon Class</label>
+                            <input type="text" class="form-input" id="menuItemIconClass" placeholder="fa-solid fa-home">
+                            <p class="form-hint">Font Awesome icon class</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Badge Text</label>
+                            <input type="text" class="form-input" id="menuItemBadgeText" placeholder="e.g., New, Sale, Hot" maxlength="50">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Badge Color</label>
+                            <select class="form-select" id="menuItemBadgeColor">
+                                <option value="">Default</option>
+                                <option value="#dc2626">Red</option>
+                                <option value="#059669">Green</option>
+                                <option value="#2563eb">Blue</option>
+                                <option value="#ca8a04">Yellow</option>
+                                <option value="#7c3aed">Purple</option>
+                                <option value="#db2777">Pink</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-input" id="menuItemSortOrder" placeholder="0" value="0" min="0" max="999">
+                        </div>
+                        <div class="form-group" style="display:flex;align-items:center;padding-top:16px;">
+                            <div class="form-check">
+                                <input type="checkbox" id="menuItemIsActive" checked>
+                                <label for="menuItemIsActive">Active Status</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeMenuItemModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveMenuItem()" id="menuItemSaveBtn">
+                    <i class="fa-solid fa-check"></i>
+                    <span>Save Menu Item</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="confirm-overlay" id="deleteConfirm">
+        <div class="confirm-dialog">
+            <div class="confirm-icon">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="confirm-title" id="deleteConfirmTitle">Delete Item?</h3>
+            <p class="confirm-text" id="deleteConfirmText">Are you sure you want to delete this item? This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button class="btn btn-outline" onclick="closeDeleteConfirm()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">
+                    <i class="fa-solid fa-trash-can"></i>
+                    <span>Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/jabiyen-admin/components.js"></script>
+
+    <script>
+        (function() {
+            const API_BASE_URL = window.location.origin;
+
+            // State Management
+            let currentCategories = [];
+            let currentSubcategories = [];
+            let currentMenuItems = [];
+            let deleteTargetId = null;
+            let deleteTargetType = null; // 'category', 'subcategory', 'menuitem'
+            let editingCategoryId = null;
+            let editingSubcategoryId = null;
+            let editingMenuItemId = null;
+            let categoryMetaOpen = false;
+            let subcategoryMetaOpen = false;
+            let activeTab = 'categories';
+
+            // API Endpoints
+            const categoriesEndpoint = '/api/jabiyen-admin/admin/categories';
+            const subcategoriesEndpoint = '/api/jabiyen-admin/admin/subcategories';
+            const menuItemsEndpoint = '/api/jabiyen-admin/admin/menu-items';
+
+            // ✅ Get admin token from localStorage
+            function getAdminToken() {
+                const stored = localStorage.getItem('jayenware_admin_session');
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (parsed && parsed.access_token) return parsed.access_token;
+                    } catch(e) {}
+                }
+                const sessionStored = sessionStorage.getItem('jayenware_admin_session');
+                if (sessionStored) {
+                    try {
+                        const sessionParsed = JSON.parse(sessionStored);
+                        if (sessionParsed && sessionParsed.access_token) {
+                            localStorage.setItem('jayenware_admin_session', JSON.stringify(sessionParsed));
+                            return sessionParsed.access_token;
+                        }
+                    } catch(e) {}
+                }
+                return null;
+            }
+
+            function checkAdminAuth() {
+                const token = getAdminToken();
+                if (!token) {
+                    window.location.href ='/jabiyen-admin/signin.html?type=admin&message=admin_required';
+                    return false;
+                }
+                return true;
+            }
+
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+                toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i> <span>${escapeHTML(message)}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    toast.style.transition = 'all 0.3s ease';
+                    setTimeout(() => toast.remove(), 300);
+                }, 3500);
+            }
+
+            // Tab Switching
+            function switchTab(tabName) {
+                activeTab = tabName;
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+                const activeBtn = document.querySelector(`[data-tab="${tabName}"]`);
+                if (activeBtn) activeBtn.classList.add('active');
+
+                const activeContent = document.getElementById(`tab-${tabName}`);
+                if (activeContent) activeContent.classList.add('active');
+
+                // Load data for the active tab
+                if (tabName === 'categories') loadCategories();
+                else if (tabName === 'subcategories') loadSubcategories();
+                else if (tabName === 'menuitems') loadMenuItems();
+            }
+
+            // Toggle Meta Sections
+            function toggleCategoryMetaSection() {
+                categoryMetaOpen = !categoryMetaOpen;
+                const header = document.getElementById('categoryMetaCollapsibleHeader');
+                const content = document.getElementById('categoryMetaCollapsibleContent');
+                if (categoryMetaOpen) { header.classList.add('open'); content.classList.add('open'); }
+                else { header.classList.remove('open'); content.classList.remove('open'); }
+            }
+
+            function toggleSubcategoryMetaSection() {
+                subcategoryMetaOpen = !subcategoryMetaOpen;
+                const header = document.getElementById('subcategoryMetaCollapsibleHeader');
+                const content = document.getElementById('subcategoryMetaCollapsibleContent');
+                if (subcategoryMetaOpen) { header.classList.add('open'); content.classList.add('open'); }
+                else { header.classList.remove('open'); content.classList.remove('open'); }
+            }
+
+            // ==================== CATEGORIES ====================
+            function openCategoryModal(category = null) {
+                editingCategoryId = category ? category.id : null;
+                categoryMetaOpen = false;
+                document.getElementById('categoryModalTitle').textContent = category ? 'Edit Category' : 'Add New Category';
+                document.getElementById('categoryId').value = category ? category.id : '';
+                document.getElementById('categoryName').value = category ? category.name : '';
+                document.getElementById('categoryImageUrl').value = category ? (category.image_url || '') : '';
+                document.getElementById('categoryVideoUrl').value = category ? (category.video_url || '') : '';
+                document.getElementById('categoryImageCtaTitle').value = category ? (category.image_cta_title || '') : '';
+                document.getElementById('categoryImageCtaLink').value = category ? (category.image_cta_link || '') : '';
+                document.getElementById('categorySortOrder').value = category ? (category.sort_order || 0) : 0;
+                document.getElementById('categoryIsActive').checked = category ? category.is_active : true;
+                document.getElementById('categoryMetaTitle').value = category ? (category.meta_title || '') : '';
+                document.getElementById('categoryMetaDescription').value = category ? (category.meta_description || '') : '';
+                document.getElementById('categoryKeywords').value = category ? (category.keywords || '') : '';
+                document.getElementById('categorySaveBtn').innerHTML = category ? '<i class="fa-solid fa-check"></i><span>Update Category</span>' : '<i class="fa-solid fa-check"></i><span>Save Category</span>';
+
+                document.getElementById('categoryMetaCollapsibleHeader').classList.remove('open');
+                document.getElementById('categoryMetaCollapsibleContent').classList.remove('open');
+
+                document.getElementById('categoryModal').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeCategoryModal() {
+                document.getElementById('categoryModal').classList.remove('show');
+                document.body.style.overflow = '';
+                categoryMetaOpen = false;
+            }
+
+            async function saveCategory() {
+                const name = document.getElementById('categoryName').value.trim();
+                if (!name) { showToast('Category name is required', 'error'); return; }
+
+                const token = getAdminToken();
+                if (!token) { showToast('Session expired. Please login again.', 'error'); window.location.href ='/jabiyen-admin/signin.html?type=admin'; return; }
+
+                const categoryData = {
+                    name: name,
+                    image_url: document.getElementById('categoryImageUrl').value.trim() || null,
+                    video_url: document.getElementById('categoryVideoUrl').value.trim() || null,
+                    image_cta_title: document.getElementById('categoryImageCtaTitle').value.trim() || null,
+                    image_cta_link: document.getElementById('categoryImageCtaLink').value.trim() || null,
+                    sort_order: parseInt(document.getElementById('categorySortOrder').value) || 0,
+                    is_active: document.getElementById('categoryIsActive').checked,
+                    meta_title: document.getElementById('categoryMetaTitle').value.trim() || null,
+                    meta_description: document.getElementById('categoryMetaDescription').value.trim() || null,
+                    keywords: document.getElementById('categoryKeywords').value.trim() || null
+                };
+
+                const isEditing = !!editingCategoryId;
+                const url = isEditing ? `${API_BASE_URL}${categoriesEndpoint}/${editingCategoryId}` : `${API_BASE_URL}${categoriesEndpoint}`;
+                const method = isEditing ? 'PUT' : 'POST';
+
+                const saveBtn = document.getElementById('categorySaveBtn');
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Saving...</span>';
+
+                try {
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(categoryData)
+                    });
+                    const data = await response.json();
+                    if (response.ok && data.success) {
+                        showToast(isEditing ? 'Category updated successfully' : 'Category created successfully', 'success');
+                        closeCategoryModal();
+                        loadCategories();
+                    } else if (response.status === 401 || response.status === 403) {
+                        showToast('Session expired. Please login again.', 'error');
+                        localStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                    } else {
+                        throw new Error(data.error || 'Failed to save category');
+                    }
+                } catch (error) {
+                    showToast(error.message || 'Failed to save category', 'error');
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>' + (isEditing ? 'Update Category' : 'Save Category') + '</span>';
+                }
+            }
+
+            async function loadCategories() {
+                const token = getAdminToken();
+                if (!token) return;
+
+                const tbody = document.getElementById('categoryTableBody');
+                const emptyState = document.getElementById('categoryEmptyState');
+
+                tbody.innerHTML = `<tr><td colspan="6"><div class="skeleton" style="width:100%;height:60px;"></div></td></tr>`;
+                emptyState.style.display = 'none';
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}${categoriesEndpoint}`, {
+                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                    });
+                    if (response.status === 401 || response.status === 403) {
+                        localStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                        return;
+                    }
+                    const data = await response.json();
+                    if (data.success) {
+                        currentCategories = data.categories || [];
+                        renderCategoriesTable();
+                        document.getElementById('categoryTotalCount').textContent = currentCategories.length;
+                        // Also update subcategory filter dropdown
+                        updateCategoryFilterDropdown();
+                    }
+                } catch (error) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:#dc2626;">Failed to load categories. <button onclick="loadCategories()" style="color:#007aff;text-decoration:underline;cursor:pointer;font-weight:600;background:none;border:none;">Retry</button></td></tr>`;
+                }
+            }
+
+            function renderCategoriesTable() {
+                const tbody = document.getElementById('categoryTableBody');
+                const emptyState = document.getElementById('categoryEmptyState');
+                if (currentCategories.length === 0) { tbody.innerHTML = ''; emptyState.style.display = 'block'; return; }
+                emptyState.style.display = 'none';
+
+                tbody.innerHTML = currentCategories.map(cat => `
+                    <tr>
+                        <td>
+                            <div class="img-thumb">
+                                ${cat.image_url ? `<img src="${escapeHTML(cat.image_url)}" alt="${escapeHTML(cat.name)}" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-image\\'></i>'">` : '<i class="fa-solid fa-image"></i>'}
+                            </div>
+                        </td>
+                        <td>
+                            <span style="font-weight:600;color:var(--primary);display:block;">${escapeHTML(cat.name)}</span>
+                            ${cat.slug ? `<span class="slug-display">${escapeHTML(cat.slug)}</span>` : ''}
+                        </td>
+                        <td>
+                            ${cat.video_url ? '<i class="fa-solid fa-video" style="color:#007aff;font-size:14px;" title="Has video"></i>' : '<span style="color:#d1d1d6;">-</span>'}
+                            ${cat.image_cta_title ? `<span style="font-size:12px;margin-left:6px;background:#f5f5f7;padding:3px 8px;border-radius:6px;">${escapeHTML(cat.image_cta_title)}</span>` : ''}
+                        </td>
+                        <td><span style="font-family:'Sora',monospace;font-size:13px;font-weight:600;">${cat.sort_order || 0}</span></td>
+                        <td>
+                            <span class="status-badge ${cat.is_active ? 'active' : 'inactive'}">
+                                <span class="status-dot ${cat.is_active ? 'active' : 'inactive'}"></span>
+                                ${cat.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="action-btn edit" onclick="openCategoryModal(${JSON.stringify(cat).replace(/"/g, '&quot;')})" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                <button class="action-btn toggle" onclick="toggleCategoryStatus(${cat.id})" title="${cat.is_active ? 'Deactivate' : 'Activate'}"><i class="fa-solid fa-${cat.is_active ? 'eye-slash' : 'eye'}"></i></button>
+                                <button class="action-btn delete" onclick="openDeleteConfirm(${cat.id}, 'category', '${escapeHTML(cat.name).replace(/'/g, "\\'")}')" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            async function toggleCategoryStatus(id) {
+                const token = getAdminToken();
+                if (!token) return;
+                try {
+                    const response = await fetch(`${API_BASE_URL}${categoriesEndpoint}/${id}/toggle`, {
+                        method: 'PATCH',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                    });
+                    const data = await response.json();
+                    if (response.ok && data.success) {
+                        showToast(`Category ${data.category.is_active ? 'activated' : 'deactivated'} successfully`, 'success');
+                        loadCategories();
+                    } else throw new Error(data.error || 'Failed to toggle status');
+                } catch (error) {
+                    showToast(error.message, 'error');
+                }
+            }
+
+            function updateCategoryFilterDropdown() {
+                const select = document.getElementById('subcategoryFilterCategory');
+                const subcategoryParentSelect = document.getElementById('subcategoryParentCategory');
+                const menuCategorySelect = document.getElementById('menuItemCategoryId');
+
+                const options = '<option value="">All Categories</option>' + currentCategories.map(cat =>
+                    `<option value="${cat.id}">${escapeHTML(cat.name)}</option>`
+                ).join('');
+
+                if (select) select.innerHTML = options;
+                if (subcategoryParentSelect) subcategoryParentSelect.innerHTML = '<option value="">Select Parent Category</option>' + currentCategories.map(cat =>
+                    `<option value="${cat.id}">${escapeHTML(cat.name)}</option>`
+                ).join('');
+                if (menuCategorySelect) menuCategorySelect.innerHTML = '<option value="">Select Category</option>' + currentCategories.map(cat =>
+                    `<option value="${cat.id}">${escapeHTML(cat.name)}</option>`
+                ).join('');
+            }
+
+            // ==================== SUBCATEGORIES ====================
+            function openSubcategoryModal(subcategory = null) {
+                editingSubcategoryId = subcategory ? subcategory.id : null;
+                subcategoryMetaOpen = false;
+                document.getElementById('subcategoryModalTitle').textContent = subcategory ? 'Edit Subcategory' : 'Add New Subcategory';
+                document.getElementById('subcategoryId').value = subcategory ? subcategory.id : '';
+                document.getElementById('subcategoryParentCategory').value = subcategory ? subcategory.category_id : '';
+                document.getElementById('subcategoryName').value = subcategory ? subcategory.name : '';
+                document.getElementById('subcategoryImageUrl').value = subcategory ? (subcategory.image_url || '') : '';
+                document.getElementById('subcategoryVideoUrl').value = subcategory ? (subcategory.video_url || '') : '';
+                document.getElementById('subcategorySortOrder').value = subcategory ? (subcategory.sort_order || 0) : 0;
+                document.getElementById('subcategoryIsActive').checked = subcategory ? subcategory.is_active : true;
+                document.getElementById('subcategoryMetaTitle').value = subcategory ? (subcategory.meta_title || '') : '';
+                document.getElementById('subcategoryMetaDescription').value = subcategory ? (subcategory.meta_description || '') : '';
+                document.getElementById('subcategoryKeywords').value = subcategory ? (subcategory.keywords || '') : '';
+                document.getElementById('subcategorySaveBtn').innerHTML = subcategory ? '<i class="fa-solid fa-check"></i><span>Update Subcategory</span>' : '<i class="fa-solid fa-check"></i><span>Save Subcategory</span>';
+
+                document.getElementById('subcategoryMetaCollapsibleHeader').classList.remove('open');
+                document.getElementById('subcategoryMetaCollapsibleContent').classList.remove('open');
+
+                document.getElementById('subcategoryModal').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeSubcategoryModal() {
+                document.getElementById('subcategoryModal').classList.remove('show');
+                document.body.style.overflow = '';
+                subcategoryMetaOpen = false;
+            }
+
+            async function saveSubcategory() {
+                const categoryId = document.getElementById('subcategoryParentCategory').value;
+                const name = document.getElementById('subcategoryName').value.trim();
+                if (!categoryId || !name) { showToast('Category and name are required', 'error'); return; }
+
+                const token = getAdminToken();
+                if (!token) { showToast('Session expired. Please login again.', 'error'); window.location.href ='/jabiyen-admin/signin.html?type=admin'; return; }
+
+                const subcategoryData = {
+                    category_id: parseInt(categoryId),
+                    name: name,
+                    image_url: document.getElementById('subcategoryImageUrl').value.trim() || null,
+                    video_url: document.getElementById('subcategoryVideoUrl').value.trim() || null,
+                    sort_order: parseInt(document.getElementById('subcategorySortOrder').value) || 0,
+                    is_active: document.getElementById('subcategoryIsActive').checked,
+                    meta_title: document.getElementById('subcategoryMetaTitle').value.trim() || null,
+                    meta_description: document.getElementById('subcategoryMetaDescription').value.trim() || null,
+                    keywords: document.getElementById('subcategoryKeywords').value.trim() || null
+                };
+
+                const isEditing = !!editingSubcategoryId;
+                const url = isEditing ? `${API_BASE_URL}${subcategoriesEndpoint}/${editingSubcategoryId}` : `${API_BASE_URL}${subcategoriesEndpoint}`;
+                const method = isEditing ? 'PUT' : 'POST';
+
+                const saveBtn = document.getElementById('subcategorySaveBtn');
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Saving...</span>';
+
+                try {
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(subcategoryData)
+                    });
+                    const data = await response.json();
+                    if (response.ok && data.success) {
+                        showToast(isEditing ? 'Subcategory updated successfully' : 'Subcategory created successfully', 'success');
+                        closeSubcategoryModal();
+                        loadSubcategories();
+                    } else if (response.status === 401 || response.status === 403) {
+                        showToast('Session expired. Please login again.', 'error');
+                        localStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                    } else {
+                        throw new Error(data.error || 'Failed to save subcategory');
+                    }
+                } catch (error) {
+                    showToast(error.message || 'Failed to save subcategory', 'error');
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>' + (isEditing ? 'Update Subcategory' : 'Save Subcategory') + '</span>';
+                }
+            }
+
+            async function loadSubcategories() {
+                const token = getAdminToken();
+                if (!token) return;
+
+                const tbody = document.getElementById('subcategoryTableBody');
+                const emptyState = document.getElementById('subcategoryEmptyState');
+                const categoryFilter = document.getElementById('subcategoryFilterCategory').value;
+
+                tbody.innerHTML = `<tr><td colspan="6"><div class="skeleton" style="width:100%;height:60px;"></div></td></tr>`;
+                emptyState.style.display = 'none';
+
+                let queryUrl = `${API_BASE_URL}${subcategoriesEndpoint}`;
+                if (categoryFilter) queryUrl += `?category_id=${categoryFilter}`;
+
+                try {
+                    const response = await fetch(queryUrl, {
+                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                    });
+                    if (response.status === 401 || response.status === 403) {
+                        localStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                        return;
+                    }
+                    const data = await response.json();
+                    if (data.success) {
+                        currentSubcategories = data.subcategories || [];
+                        renderSubcategoriesTable();
+                        document.getElementById('subcategoryTotalCount').textContent = currentSubcategories.length;
+                    }
+                } catch (error) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:#dc2626;">Failed to load subcategories. <button onclick="loadSubcategories()" style="color:#007aff;text-decoration:underline;cursor:pointer;font-weight:600;background:none;border:none;">Retry</button></td></tr>`;
+                }
+            }
+
+            function renderSubcategoriesTable() {
+                const tbody = document.getElementById('subcategoryTableBody');
+                const emptyState = document.getElementById('subcategoryEmptyState');
+                if (currentSubcategories.length === 0) { tbody.innerHTML = ''; emptyState.style.display = 'block'; return; }
+                emptyState.style.display = 'none';
+
+                tbody.innerHTML = currentSubcategories.map(sub => `
+                    <tr>
+                        <td>
+                            <div class="img-thumb">
+                                ${sub.image_url ? `<img src="${escapeHTML(sub.image_url)}" alt="${escapeHTML(sub.name)}" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-image\\'></i>'">` : '<i class="fa-solid fa-image"></i>'}
+                            </div>
+                        </td>
+                        <td>
+                            <span style="font-weight:600;color:var(--primary);display:block;">${escapeHTML(sub.name)}</span>
+                            ${sub.slug ? `<span class="slug-display">${escapeHTML(sub.slug)}</span>` : ''}
+                        </td>
+                        <td>
+                            <span style="font-size:12px;color:var(--accent);">${sub.categories ? escapeHTML(sub.categories.name) : 'Unknown'}</span>
+                        </td>
+                        <td><span style="font-family:'Sora',monospace;font-size:13px;font-weight:600;">${sub.sort_order || 0}</span></td>
+                        <td>
+                            <span class="status-badge ${sub.is_active ? 'active' : 'inactive'}">
+                                <span class="status-dot ${sub.is_active ? 'active' : 'inactive'}"></span>
+                                ${sub.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="action-btn edit" onclick="openSubcategoryModal(${JSON.stringify(sub).replace(/"/g, '&quot;')})" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                <button class="action-btn toggle" onclick="toggleSubcategoryStatus(${sub.id})" title="${sub.is_active ? 'Deactivate' : 'Activate'}"><i class="fa-solid fa-${sub.is_active ? 'eye-slash' : 'eye'}"></i></button>
+                                <button class="action-btn delete" onclick="openDeleteConfirm(${sub.id}, 'subcategory', '${escapeHTML(sub.name).replace(/'/g, "\\'")}')" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            async function toggleSubcategoryStatus(id) {
+                const token = getAdminToken();
+                if (!token) return;
+                try {
+                    const response = await fetch(`${API_BASE_URL}${subcategoriesEndpoint}/${id}/toggle`, {
+                        method: 'PATCH',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                    });
+                    const data = await response.json();
+                    if (response.ok && data.success) {
+                        showToast(`Subcategory ${data.subcategory.is_active ? 'activated' : 'deactivated'} successfully`, 'success');
+                        loadSubcategories();
+                    } else throw new Error(data.error || 'Failed to toggle status');
+                } catch (error) {
+                    showToast(error.message, 'error');
+                }
+            }
+
+            // ==================== MENU ITEMS ====================
+            function handleMenuTypeChange() {
+                const menuType = document.getElementById('menuItemType').value;
+                const categoryGroup = document.getElementById('menuItemCategoryGroup');
+                const subcategoryGroup = document.getElementById('menuItemSubcategoryGroup');
+
+                if (menuType === 'category') {
+                    categoryGroup.style.display = 'grid';
+                    subcategoryGroup.style.display = 'none';
+                } else if (menuType === 'subcategory') {
+                    categoryGroup.style.display = 'grid';
+                    subcategoryGroup.style.display = 'block';
+                } else {
+                    categoryGroup.style.display = 'none';
+                    subcategoryGroup.style.display = 'none';
+                }
+            }
+
+            async function openMenuItemModal(menuItem = null) {
+                editingMenuItemId = menuItem ? menuItem.id : null;
+                document.getElementById('menuItemModalTitle').textContent = menuItem ? 'Edit Menu Item' : 'Add New Menu Item';
+                document.getElementById('menuItemId').value = menuItem ? menuItem.id : '';
+                document.getElementById('menuItemTitle').value = menuItem ? menuItem.title : '';
+                document.getElementById('menuItemSubtitle').value = menuItem ? (menuItem.subtitle || '') : '';
+                document.getElementById('menuItemLink').value = menuItem ? menuItem.link : '';
+                document.getElementById('menuItemType').value = menuItem ? (menuItem.menu_type || 'link') : 'link';
+                document.getElementById('menuItemParentId').value = menuItem ? (menuItem.parent_id || '') : '';
+                document.getElementById('menuItemCategoryId').value = menuItem ? (menuItem.category_id || '') : '';
+                document.getElementById('menuItemSubcategoryId').value = menuItem ? (menuItem.subcategory_id || '') : '';
+                document.getElementById('menuItemImageUrl').value = menuItem ? (menuItem.image_url || '') : '';
+                document.getElementById('menuItemIconClass').value = menuItem ? (menuItem.icon_class || '') : '';
+                document.getElementById('menuItemBadgeText').value = menuItem ? (menuItem.badge_text || '') : '';
+                document.getElementById('menuItemBadgeColor').value = menuItem ? (menuItem.badge_color || '') : '';
+                document.getElementById('menuItemSortOrder').value = menuItem ? (menuItem.sort_order || 0) : 0;
+                document.getElementById('menuItemIsActive').checked = menuItem ? menuItem.is_active : true;
+                document.getElementById('menuItemSaveBtn').innerHTML = menuItem ? '<i class="fa-solid fa-check"></i><span>Update Menu Item</span>' : '<i class="fa-solid fa-check"></i><span>Save Menu Item</span>';
+
+                handleMenuTypeChange();
+
+                // Load parent menu items for dropdown
+                await loadMenuItemsForDropdown();
+
+                document.getElementById('menuItemModal').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeMenuItemModal() {
+                document.getElementById('menuItemModal').classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            async function loadMenuItemsForDropdown() {
+                const token = getAdminToken();
+                if (!token) return;
+                try {
+                    const response = await fetch(`${API_BASE_URL}${menuItemsEndpoint}`, {
+                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        const select = document.getElementById('menuItemParentId');
+                        select.innerHTML = '<option value="">None (Top Level)</option>' + (data.menu_items || []).map(item =>
+                            `<option value="${item.id}">${escapeHTML(item.title)} (${item.menu_type || 'link'})</option>`
+                        ).join('');
+                    }
+                } catch (error) {
+                    console.error('Failed to load menu items for dropdown:', error);
+                }
+            }
+
+            async function saveMenuItem() {
+                const title = document.getElementById('menuItemTitle').value.trim();
+                const link = document.getElementById('menuItemLink').value.trim();
+                if (!title || !link) { showToast('Title and link are required', 'error'); return; }
+
+                const token = getAdminToken();
+                if (!token) { showToast('Session expired. Please login again.', 'error'); window.location.href ='/jabiyen-admin/signin.html?type=admin'; return; }
+
+                const menuItemData = {
+                    title: title,
+                    subtitle: document.getElementById('menuItemSubtitle').value.trim() || null,
+                    link: link,
+                    menu_type: document.getElementById('menuItemType').value,
+                    parent_id: document.getElementById('menuItemParentId').value ? parseInt(document.getElementById('menuItemParentId').value) : null,
+                    category_id: document.getElementById('menuItemCategoryId').value ? parseInt(document.getElementById('menuItemCategoryId').value) : null,
+                    subcategory_id: document.getElementById('menuItemSubcategoryId').value ? parseInt(document.getElementById('menuItemSubcategoryId').value) : null,
+                    image_url: document.getElementById('menuItemImageUrl').value.trim() || null,
+                    icon_class: document.getElementById('menuItemIconClass').value.trim() || null,
+                    badge_text: document.getElementById('menuItemBadgeText').value.trim() || null,
+                    badge_color: document.getElementById('menuItemBadgeColor').value || null,
+                    sort_order: parseInt(document.getElementById('menuItemSortOrder').value) || 0,
+                    is_active: document.getElementById('menuItemIsActive').checked
+                };
+
+                const isEditing = !!editingMenuItemId;
+                const url = isEditing ? `${API_BASE_URL}${menuItemsEndpoint}/${editingMenuItemId}` : `${API_BASE_URL}${menuItemsEndpoint}`;
+                const method = isEditing ? 'PUT' : 'POST';
+
+                const saveBtn = document.getElementById('menuItemSaveBtn');
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Saving...</span>';
+
+                try {
+                    const response = await fetch(url, {
+                        method: method,
+                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                        body: JSON.stringify(menuItemData)
+                    });
+                    const data = await response.json();
+                    if (response.ok && data.success) {
+                        showToast(isEditing ? 'Menu item updated successfully' : 'Menu item created successfully', 'success');
+                        closeMenuItemModal();
+                        loadMenuItems();
+                    } else if (response.status === 401 || response.status === 403) {
+                        showToast('Session expired. Please login again.', 'error');
+                        localStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                    } else {
+                        throw new Error(data.error || 'Failed to save menu item');
+                    }
+                } catch (error) {
+                    showToast(error.message || 'Failed to save menu item', 'error');
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>' + (isEditing ? 'Update Menu Item' : 'Save Menu Item') + '</span>';
+                }
+            }
+
+            async function loadMenuItems() {
+                const token = getAdminToken();
+                if (!token) return;
+
+                const tbody = document.getElementById('menuItemTableBody');
+                const emptyState = document.getElementById('menuItemEmptyState');
+
+                tbody.innerHTML = `<tr><td colspan="7"><div class="skeleton" style="width:100%;height:60px;"></div></td></tr>`;
+                emptyState.style.display = 'none';
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}${menuItemsEndpoint}`, {
+                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                    });
+                    if (response.status === 401 || response.status === 403) {
+                        localStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/signin.html?type=admin';
+                        return;
+                    }
+                    const data = await response.json();
+                    if (data.success) {
+                        currentMenuItems = data.menu_items || [];
+                        renderMenuItemsTable();
+                        document.getElementById('menuItemTotalCount').textContent = currentMenuItems.length;
+                    }
+                } catch (error) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:#dc2626;">Failed to load menu items. <button onclick="loadMenuItems()" style="color:#007aff;text-decoration:underline;cursor:pointer;font-weight:600;background:none;border:none;">Retry</button></td></tr>`;
+                }
+            }
+
+            function renderMenuItemsTable() {
+                const tbody = document.getElementById('menuItemTableBody');
+                const emptyState = document.getElementById('menuItemEmptyState');
+                if (currentMenuItems.length === 0) { tbody.innerHTML = ''; emptyState.style.display = 'block'; return; }
+                emptyState.style.display = 'none';
+
+                tbody.innerHTML = currentMenuItems.map(item => `
+                    <tr>
+                        <td>
+                            <div style="display:flex;align-items:center;gap:10px;">
+                                ${item.icon_class ? `<i class="${escapeHTML(item.icon_class)}" style="font-size:16px;color:var(--accent);"></i>` : ''}
+                                <div>
+                                    <span style="font-weight:600;color:var(--primary);display:block;">${escapeHTML(item.title)}</span>
+                                    ${item.subtitle ? `<span style="font-size:11px;color:var(--accent);">${escapeHTML(item.subtitle)}</span>` : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge-tag" style="background:#f5f5f7;color:var(--accent);">${escapeHTML(item.menu_type || 'link')}</span>
+                        </td>
+                        <td><span style="font-size:12px;color:var(--accent);max-width:150px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(item.link)}</span></td>
+                        <td>
+                            ${item.badge_text ? `<span class="badge-tag" style="background:${escapeHTML(item.badge_color || '#f5f5f7')};color:#fff;">${escapeHTML(item.badge_text)}</span>` : '<span style="color:#d1d1d6;">-</span>'}
+                        </td>
+                        <td><span style="font-family:'Sora',monospace;font-size:13px;font-weight:600;">${item.sort_order || 0}</span></td>
+                        <td>
+                            <span class="status-badge ${item.is_active ? 'active' : 'inactive'}">
+                                <span class="status-dot ${item.is_active ? 'active' : 'inactive'}"></span>
+                                ${item.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                        </td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="action-btn edit" onclick="openMenuItemModal(${JSON.stringify(item).replace(/"/g, '&quot;')})" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                <button class="action-btn toggle" onclick="toggleMenuItemStatus(${item.id})" title="${item.is_active ? 'Deactivate' : 'Activate'}"><i class="fa-solid fa-${item.is_active ? 'eye-slash' : 'eye'}"></i></button>
+                                <button class="action-btn delete" onclick="openDeleteConfirm(${item.id}, 'menuitem', '${escapeHTML(item.title).replace(/'/g, "\\'")}')" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            async function toggleMenuItemStatus(id) {
+                const token = getAdminToken();
+                if (!token) return;
+                try {
+                    const response = await fetch(`${API_BASE_URL}${menuItemsEndpoint}/${id}/toggle`, {
+                        method: 'PATCH',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                    });
+                    const data = await response.json();
+                    if (response.ok && data.success) {
+                        showToast(`Menu item ${data.menu_item.is_active ? 'activated' : 'deactivated'} successfully`, 'success');
+                        loadMenuItems();
+                    } else throw new Error(data.error || 'Failed to toggle status');
+                } catch (error) {
+                    showToast(error.message, 'error');
+                }
+            }
+
+            // ==================== DELETE ====================
+            function openDeleteConfirm(id, type, name) {
+                deleteTargetId = id;
+                deleteTargetType = type;
+                document.getElementById('deleteConfirmTitle').textContent = `Delete ${type === 'category' ? 'Category' : type === 'subcategory' ? 'Subcategory' : 'Menu Item'}?`;
+                document.getElementById('deleteConfirmText').innerHTML = `Are you sure you want to delete "<span style="font-weight:700;color:var(--primary);">${escapeHTML(name || 'Untitled')}</span>"? This action cannot be undone.`;
+                document.getElementById('deleteConfirm').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeDeleteConfirm() {
+                deleteTargetId = null;
+                deleteTargetType = null;
+                document.getElementById('deleteConfirm').classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            async function confirmDelete() {
+                if (!deleteTargetId || !deleteTargetType) return;
+
+                const token = getAdminToken();
+                if (!token) { showToast('Session expired. Please login again.', 'error'); window.location.href ='/jabiyen-admin/signin.html?type=admin'; return; }
+
+                let endpoint;
+                if (deleteTargetType === 'category') endpoint = categoriesEndpoint;
+                else if (deleteTargetType === 'subcategory') endpoint = subcategoriesEndpoint;
+                else endpoint = menuItemsEndpoint;
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}${endpoint}/${deleteTargetId}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' }
+                    });
+                    const data = await response.json();
+                    if (response.ok && data.success) {
+                        showToast(`${deleteTargetType === 'category' ? 'Category' : deleteTargetType === 'subcategory' ? 'Subcategory' : 'Menu item'} deleted successfully`, 'success');
+                        closeDeleteConfirm();
+                        if (deleteTargetType === 'category') loadCategories();
+                        else if (deleteTargetType === 'subcategory') loadSubcategories();
+                        else loadMenuItems();
+                    } else {
+                        throw new Error(data.error || 'Failed to delete item');
+                    }
+                } catch (error) {
+                    showToast(error.message || 'Failed to delete item', 'error');
+                    closeDeleteConfirm();
+                }
+            }
+
+            function escapeHTML(str) {
+                if (!str) return '';
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // Make functions globally accessible
+            window.openCategoryModal = openCategoryModal;
+            window.closeCategoryModal = closeCategoryModal;
+            window.saveCategory = saveCategory;
+            window.loadCategories = loadCategories;
+            window.toggleCategoryStatus = toggleCategoryStatus;
+            window.toggleCategoryMetaSection = toggleCategoryMetaSection;
+
+            window.openSubcategoryModal = openSubcategoryModal;
+            window.closeSubcategoryModal = closeSubcategoryModal;
+            window.saveSubcategory = saveSubcategory;
+            window.loadSubcategories = loadSubcategories;
+            window.toggleSubcategoryStatus = toggleSubcategoryStatus;
+            window.toggleSubcategoryMetaSection = toggleSubcategoryMetaSection;
+
+            window.openMenuItemModal = openMenuItemModal;
+            window.closeMenuItemModal = closeMenuItemModal;
+            window.saveMenuItem = saveMenuItem;
+            window.loadMenuItems = loadMenuItems;
+            window.toggleMenuItemStatus = toggleMenuItemStatus;
+            window.handleMenuTypeChange = handleMenuTypeChange;
+
+            window.openDeleteConfirm = openDeleteConfirm;
+            window.closeDeleteConfirm = closeDeleteConfirm;
+            window.confirmDelete = confirmDelete;
+
+            // Initialize
+            document.addEventListener('DOMContentLoaded', () => {
+                if (!checkAdminAuth()) return;
+
+                // Tab navigation
+                document.querySelectorAll('.tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+                });
+
+                // Close modals on overlay click
+                ['categoryModal', 'subcategoryModal', 'menuItemModal'].forEach(modalId => {
+                    document.getElementById(modalId).addEventListener('click', function(e) {
+                        if (e.target === this) {
+                            if (modalId === 'categoryModal') closeCategoryModal();
+                            else if (modalId === 'subcategoryModal') closeSubcategoryModal();
+                            else closeMenuItemModal();
+                        }
+                    });
+                });
+
+                document.getElementById('deleteConfirm').addEventListener('click', function(e) {
+                    if (e.target === this) closeDeleteConfirm();
+                });
+
+                // Close on Escape
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape') {
+                        closeCategoryModal();
+                        closeSubcategoryModal();
+                        closeMenuItemModal();
+                        closeDeleteConfirm();
+                    }
+                });
+
+                // Initialize components
+                if (window.JAYENWARE && window.JAYENWARE.Components) {
+                    JAYENWARE.Components.initAll({
+                        sidebarSelector: '#sidebar',
+                        topBarSelector: '#topBar'
+                    });
+                    JAYENWARE.Components.onLogout(function() {
+                        localStorage.removeItem('jayenware_admin_session');
+                        sessionStorage.removeItem('jayenware_admin_session');
+                        window.location.href ='/jabiyen-admin/dashboard.html';
+                    });
+                }
+
+                // Load initial data
+                loadCategories();
+            });
+
+        })();
+    </script>
+</body>
+</html>

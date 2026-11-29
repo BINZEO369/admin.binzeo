@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <script src="/jabiyen-admin/bridge.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Products Management | JAYENWARE Admin</title>
+    <meta name="description" content="Manage products, videos and banners for JAYENWARE">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#1d1d1f">
+    <link rel="icon" type="image/png" sizes="32x32" href="/jabiyen-admin/logo.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/jabiyen-admin/logo.png">
+    <link rel="apple-touch-icon" href="/jabiyen-admin/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1d1d1f',
+                        accent: '#86868b',
+                        soft: '#f5f5f7',
+                        blue: '#007aff'
+                    },
+                    fontFamily: {
+                        sans: ["'Inter', 'sans-serif'"],
+                        serif: ["'Manrope', 'sans-serif'"],
+                        mono: ["'Sora', 'sans-serif'"]
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --primary: #1d1d1f;
+            --accent: #86868b;
+            --soft: #f5f5f7;
+            --blue: #007aff;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #1d1d1f;
+            overflow-x: hidden;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: #fafafa;
+            border-right: 1px solid #e5e5ea;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 40;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .top-bar {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid #e5e5ea;
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            gap: 16px;
+        }
+
+        .main-content {
+            flex: 1;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (min-width: 1025px) {
+            .main-content { margin-left: var(--sidebar-width); }
+        }
+
+        .page-header-bar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e5ea;
+            padding: 40px 24px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            text-align: center;
+        }
+
+        .page-header-title {
+            font-family: 'Manrope', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.01em;
+            margin: 0 0 10px 0;
+        }
+
+        .page-header-subtitle {
+            font-size: 14px;
+            color: var(--accent);
+            margin: 0 0 12px 0;
+            font-weight: 400;
+        }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            gap: 8px; padding: 10px 24px; border-radius: 50px;
+            font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.25, 0.1, 0.25, 1);
+            border: none; font-family: 'Inter', sans-serif;
+            text-decoration: none; white-space: nowrap; min-height: 42px;
+        }
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .btn-primary:hover, .btn-primary:active { background: #333; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.18); }
+        .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid #d1d1d6; }
+        .btn-outline:hover, .btn-outline:active { border-color: var(--primary); background: #f5f5f7; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-danger:hover, .btn-danger:active { background: #b91c1c; }
+        .btn-sm { padding: 6px 14px; font-size: 12px; min-height: 32px; }
+        .btn-xs { padding: 4px 10px; font-size: 11px; min-height: 26px; border-radius: 20px; }
+
+        .content-area {
+            flex: 1; padding: 30px 24px; max-width: 1400px;
+            width: 100%; margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 24px; flex-wrap: wrap; gap: 12px;
+        }
+        .section-title {
+            font-family: 'Manrope', sans-serif; font-size: 18px;
+            font-weight: 700; color: var(--primary); margin: 0;
+        }
+        .section-subtitle {
+            font-size: 13px; color: var(--accent); margin: 4px 0 0;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+            margin-bottom: 20px; padding: 14px 18px; background: #fafafa;
+            border-radius: 16px; border: 1px solid #e5e5ea;
+        }
+        .filter-bar .form-select {
+            width: auto; min-width: 140px; padding: 8px 12px; font-size: 13px;
+            border-radius: 10px; background: #fff;
+        }
+        .filter-bar .form-input {
+            width: auto; min-width: 200px; padding: 8px 12px; font-size: 13px;
+            border-radius: 10px; background: #fff;
+        }
+
+        .table-container {
+            background: #ffffff; border: 1px solid #e5e5ea;
+            border-radius: 16px; overflow: hidden; margin-bottom: 24px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
+        thead { background: #f8f8fa; border-bottom: 1px solid #e5e5ea; }
+        th { padding: 14px 16px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); white-space: nowrap; }
+        td { padding: 14px 16px; font-size: 13px; color: var(--primary); border-bottom: 1px solid #f0f0f5; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fafafa; }
+
+        .img-thumb {
+            width: 48px; height: 48px; border-radius: 10px;
+            background: #f5f5f7; display: flex; align-items: center;
+            justify-content: center; border: 1px solid #e5e5ea;
+            overflow: hidden; flex-shrink: 0;
+        }
+        .img-thumb img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .img-thumb i {
+            color: #d1d1d6; font-size: 18px;
+        }
+
+        .status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .status-badge.active { background: #e6fff0; color: #059669; }
+        .status-badge.inactive { background: #fef2f2; color: #dc2626; }
+        .status-badge.warning { background: #fefce8; color: #ca8a04; }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .status-dot.active { background: #059669; }
+        .status-dot.inactive { background: #dc2626; }
+
+        .flag-badges { display: flex; gap: 4px; flex-wrap: wrap; }
+        .flag-badge {
+            padding: 3px 8px; border-radius: 12px; font-size: 10px;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+        }
+        .flag-badge.featured { background: #eff6ff; color: #2563eb; }
+        .flag-badge.new { background: #f0fdf4; color: #059669; }
+        .flag-badge.sale { background: #fef2f2; color: #dc2626; }
+        .flag-badge.hot { background: #fff7ed; color: #ea580c; }
+        .flag-badge.best { background: #fefce8; color: #ca8a04; }
+        .flag-badge.limited { background: #faf5ff; color: #7c3aed; }
+        .flag-badge.oos { background: #f1f5f9; color: #64748b; }
+
+        .product-id-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 4px 10px; background: #f0f0f5; border-radius: 8px;
+            font-family: 'Sora', monospace; font-size: 12px; font-weight: 600;
+            color: var(--primary);
+        }
+
+        .actions-cell { display: flex; gap: 8px; align-items: center; }
+        .action-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e5e5ea; background: #fff; color: #555; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; font-size: 13px; flex-shrink: 0; }
+        .action-btn:hover, .action-btn:active { background: #f5f5f7; border-color: #d1d1d6; color: var(--primary); transform: scale(1.05); }
+        .action-btn.edit:hover { background: #eff6ff; border-color: #bfdbfe; color: #2563eb; }
+        .action-btn.delete:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+        .action-btn.toggle:hover { background: #f0fdf4; border-color: #bbf7d0; color: #059669; }
+        .action-btn.view:hover { background: #fefce8; border-color: #fde68a; color: #ca8a04; }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 100; align-items: center; justify-content: center; padding: 16px; animation: fadeIn 0.25s ease; }
+        .modal-overlay.show { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal { background: #fff; border-radius: 20px; width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; }
+        .modal.wide { max-width: 900px; }
+        .modal.xl { max-width: 1100px; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+        .modal-header { padding: 20px 24px; border-bottom: 1px solid #e5e5ea; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: #fff; z-index: 10; }
+        .modal-title { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); margin: 0; }
+        .modal-close { width: 36px; height: 36px; border-radius: 50%; background: #f5f5f7; border: none; color: #666; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s ease; font-size: 16px; }
+        .modal-close:hover { background: #e8e8ed; color: var(--primary); }
+        .modal-body { padding: 24px; flex: 1; }
+        .modal-footer { padding: 16px 24px; display: flex; gap: 12px; justify-content: flex-end; border-top: 1px solid #e5e5ea; position: sticky; bottom: 0; background: #fff; z-index: 10; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; }
+        .form-input, .form-textarea, .form-select { width: 100%; padding: 12px 14px; border: 1.5px solid #e5e5ea; border-radius: 12px; font-size: 16px; font-family: 'Inter', sans-serif; color: var(--primary); background: #fafafa; transition: all 0.2s ease; outline: none; -webkit-appearance: none; }
+        @media (min-width: 640px) { .form-input, .form-textarea, .form-select { font-size: 14px; } }
+        .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(29, 29, 31, 0.08); }
+        .form-textarea { resize: vertical; min-height: 80px; }
+        .form-hint { font-size: 12px; color: var(--accent); margin-top: 6px; }
+        .form-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 640px) { .form-row-2 { grid-template-columns: 1fr 1fr; } .form-row-3 { grid-template-columns: 1fr 1fr 1fr; } .form-row-4 { grid-template-columns: 1fr 1fr 1fr 1fr; } }
+
+        .form-check { display: flex; align-items: center; gap: 10px; cursor: pointer; padding-top: 6px; }
+        .form-check input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; border-radius: 6px; }
+        .form-check label { font-size: 14px; font-weight: 500; color: var(--primary); cursor: pointer; }
+
+        .collapsible-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 0; cursor: pointer; user-select: none;
+            border-bottom: 1px solid #e5e5ea; margin-bottom: 16px;
+        }
+        .collapsible-header h4 {
+            font-family: 'Manrope', sans-serif; font-size: 14px; font-weight: 700;
+            color: var(--primary); margin: 0; display: flex; align-items: center; gap: 8px;
+        }
+        .collapsible-header i.fa-chevron-down { transition: transform 0.3s ease; color: var(--accent); }
+        .collapsible-header.open i.fa-chevron-down { transform: rotate(180deg); }
+        .collapsible-content { display: none; }
+        .collapsible-content.open { display: block; }
+
+        .tab-mini-nav {
+            display: flex; gap: 4px; background: #f5f5f7; padding: 4px;
+            border-radius: 12px; margin-bottom: 20px;
+        }
+        .tab-mini-btn {
+            flex: 1; padding: 10px 16px; border-radius: 10px; border: none;
+            background: transparent; color: var(--accent); font-size: 13px;
+            font-weight: 600; cursor: pointer; transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif; white-space: nowrap;
+        }
+        .tab-mini-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+        .tab-mini-btn:hover:not(.active) { color: var(--primary); }
+
+        .media-card {
+            background: #fafafa; border: 1px solid #e5e5ea; border-radius: 12px;
+            padding: 14px; display: flex; align-items: center; gap: 14px;
+            margin-bottom: 10px; transition: all 0.2s ease;
+        }
+        .media-card:hover { border-color: #d1d1d6; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .media-card .media-thumb {
+            width: 80px; height: 56px; border-radius: 8px; background: #e5e5ea;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden; flex-shrink: 0;
+        }
+        .media-card .media-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .media-card .media-info { flex: 1; min-width: 0; }
+        .media-card .media-info h5 {
+            font-size: 13px; font-weight: 600; color: var(--primary);
+            margin: 0 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .media-card .media-info p {
+            font-size: 11px; color: var(--accent); margin: 0;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; left: 20px; z-index: 200; display: flex; flex-direction: column; gap: 10px; pointer-events: none; align-items: center; }
+        @media (min-width: 640px) { .toast-container { left: auto; align-items: flex-end; } }
+        .toast { padding: 14px 20px; border-radius: 14px; font-size: 13px; font-weight: 600; color: #fff; animation: slideInDown 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2); max-width: 380px; width: 100%; display: flex; align-items: center; gap: 12px; pointer-events: auto; }
+        .toast.success { background: #059669; }
+        .toast.error { background: #dc2626; }
+        .toast.info { background: #2563eb; }
+        @keyframes slideInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .confirm-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 150; align-items: center; justify-content: center; padding: 20px; }
+        .confirm-overlay.show { display: flex; }
+        .confirm-dialog { background: #fff; border-radius: 20px; padding: 28px; max-width: 400px; width: 100%; text-align: center; animation: slideUp 0.25s ease; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .confirm-icon { width: 56px; height: 56px; border-radius: 50%; background: #fef2f2; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 24px; color: #dc2626; }
+        .confirm-title { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); margin: 0 0 8px; }
+        .confirm-text { font-size: 14px; color: var(--accent); margin: 0 0 24px; line-height: 1.5; }
+        .confirm-actions { display: flex; gap: 12px; justify-content: center; }
+        .confirm-actions .btn { flex: 1; }
+
+        .empty-state { text-align: center; padding: 60px 20px; display: none; }
+        .empty-state-icon { width: 72px; height: 72px; border-radius: 50%; background: #f5f5f7; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 28px; color: #d1d1d6; }
+        .empty-state h3 { font-family: 'Manrope', sans-serif; font-size: 18px; font-weight: 700; color: var(--primary); margin: 0 0 8px; }
+        .empty-state p { font-size: 14px; color: var(--accent); margin: 0 0 24px; }
+
+        .skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 6px; display: inline-block; }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+        .pagination { display: flex; gap: 8px; align-items: center; justify-content: center; padding: 20px; flex-wrap: wrap; }
+        .pagination button { padding: 8px 16px; border-radius: 10px; border: 1px solid #e5e5ea; background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Inter', sans-serif; color: var(--primary); }
+        .pagination button:hover:not(:disabled) { background: #f5f5f7; border-color: #d1d1d6; }
+        .pagination button:disabled { opacity: 0.4; cursor: not-allowed; }
+        .pagination button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .pagination span { font-size: 13px; color: var(--accent); font-weight: 500; }
+
+        .count-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 2px 10px; background: #f0f0f5; border-radius: 12px;
+            font-size: 11px; font-weight: 600; color: var(--accent);
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+        @media (max-width: 639px) {
+            .content-area { padding: 16px 12px; }
+            .page-header-bar { padding: 40px 16px 24px; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .filter-bar .form-select, .filter-bar .form-input { width: 100%; min-width: auto; }
+            .modal-overlay { align-items: flex-end; padding: 0; }
+            .modal { max-width: 100%; border-radius: 24px 24px 0 0; max-height: 85vh; margin: 0; }
+            .modal-footer { flex-direction: column-reverse; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+            .modal-footer .btn { width: 100%; }
+            .actions-cell { flex-wrap: wrap; }
+            .flag-badges { max-width: 120px; }
+            .tab-mini-btn { font-size: 11px; padding: 8px 10px; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="admin-layout">
+
+        <aside class="sidebar" id="sidebar"></aside>
+
+        <main class="main-content" id="mainContent">
+
+            <header class="top-bar" id="topBar"></header>
+
+            <div class="page-header-bar">
+                <h1 class="page-header-title">Product Management</h1>
+                <p class="page-header-subtitle">Manage products, videos and promotional banners — all in one place</p>
+            </div>
+
+            <div class="content-area">
+                <div class="section-header">
+                    <div>
+                        <h2 class="section-title">All Products</h2>
+                        <p class="section-subtitle">Manage your product catalog with videos & banners</p>
+                    </div>
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <div style="display:flex;align-items:center;background:#f5f5f7;padding:6px 14px;border-radius:30px;">
+                            <span style="font-size:13px;font-weight:600;color:var(--accent);">Total:</span>
+                            <span style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:800;color:var(--primary);margin-left:6px;" id="productTotalCount">0</span>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="openProductModal()">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add Product</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="filter-bar">
+                    <input type="text" class="form-input" id="productSearch" placeholder="Search by title, SKU, barcode..." oninput="debounceLoadProducts()">
+                    <select class="form-select" id="productCategoryFilter" onchange="loadProducts()">
+                        <option value="">All Categories</option>
+                    </select>
+                    <select class="form-select" id="productGenderFilter" onchange="loadProducts()">
+                        <option value="">All Gender</option>
+                        <option value="Men">Men</option>
+                        <option value="Women">Women</option>
+                        <option value="Unisex">Unisex</option>
+                        <option value="Kids">Kids</option>
+                        <option value="Babies">Babies</option>
+                    </select>
+                    <select class="form-select" id="productStatusFilter" onchange="loadProducts(1)" aria-label="Product status">
+                        <option value="active">Active Products</option>
+                        <option value="archived">Archived Products</option>
+                        <option value="all">All Products</option>
+                    </select>
+                    <select class="form-select" id="productFlagFilter" onchange="loadProducts()">
+                        <option value="">All Flags</option>
+                        <option value="is_featured">Featured</option>
+                        <option value="is_new_arrival">New Arrival</option>
+                        <option value="is_on_sale">On Sale</option>
+                        <option value="is_best">Best Seller</option>
+                        <option value="is_hot">Hot</option>
+                        <option value="is_limited_edition">Limited Edition</option>
+                        <option value="is_out_of_stock">Out of Stock</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Image</th>
+                                    <th>Title / SKU / Barcode</th>
+                                    <th>Category</th>
+                                    <th>Price</th>
+                                    <th>Media</th>
+                                    <th>Status</th>
+                                    <th style="text-align:right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="productPagination"></div>
+                    <div class="empty-state" id="productEmptyState">
+                        <div class="empty-state-icon">
+                            <i class="fa-solid fa-box-open"></i>
+                        </div>
+                        <h3>No Products Yet</h3>
+                        <p>Create your first product to start selling.</p>
+                        <button class="btn btn-primary" onclick="openProductModal()">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>Add First Product</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Product Modal (Create/Edit) -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal wide">
+            <div class="modal-header">
+                <h3 class="modal-title" id="productModalTitle">Add New Product</h3>
+                <button class="modal-close" onclick="closeProductModal()" aria-label="Close">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm" onsubmit="return false;">
+                    <input type="hidden" id="productId" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">Product Title *</label>
+                        <input type="text" class="form-input" id="productTitle" placeholder="Enter product title" maxlength="300" required>
+                    </div>
+
+                    <div class="form-row form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">SKU</label>
+                            <input type="text" class="form-input" id="productSku" placeholder="e.g., JBY-TSHIRT-001" maxlength="100" autocomplete="off">
+                            <p class="form-hint">Unique stock keeping unit</p>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Barcode</label>
+                            <input type="text" class="form-input" id="productBarcode" placeholder="e.g., 8901234567890" maxlength="100" inputmode="numeric" autocomplete="off">
+                            <p class="form-hint">Product barcode or scan value</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" id="productCategoryId" onchange="loadSubcategoriesForProduct()">
+                                <option value="">Select Category</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Subcategory</label>
+                            <select class="form-select" id="productSubcategoryId">
+                                <option value="">Select Subcategory</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row form-row-3">
+                        <div class="form-group">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select" id="productGender">
+                                <option value="Unisex">Unisex</option>
+                                <option value="Men">Men</option>
+                                <option value="Women">Women</option>
+                                <option value="Kids">Kids</option>
+                                <option value="Babies">Babies</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Price</label>
+                            <input type="number" class="form-input" id="productPrice" placeholder="0.00" min="0" step="0.01">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Old Price</label>
+                            <input type="number" class="form-input" id="productOldPrice" placeholder="0.00" min="0" step="0.01">
+                            <p class="form-hint">For showing discount</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">Main Image URL</label>
+                            <input type="url" class="form-input" id="productImage" placeholder="https://example.com/image.jpg">
+                            <div class="img-thumb" style="width:80px;height:60px;margin-top:8px;" id="productImagePreview">
+                                <i class="fa-solid fa-image"></i>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Additional Images (JSON Array)</label>
+                            <textarea class="form-textarea" id="productImages" placeholder='["url1.jpg","url2.jpg"]' rows="2" style="font-family:'Sora',monospace;font-size:12px;"></textarea>
+                            <p class="form-hint">JSON array of image URLs</p>
+                        </div>
+                    </div>
+
+                    <div class="form-row form-row-3">
+                        <div class="form-group">
+                            <label class="form-label">Fabric Type</label>
+                            <input type="text" class="form-input" id="productFabricType" placeholder="e.g., Cotton, Polyester">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">GSM Type</label>
+                            <input type="text" class="form-input" id="productGsmType" placeholder="e.g., 180 GSM">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Fit Type</label>
+                            <input type="text" class="form-input" id="productFitType" placeholder="e.g., Regular, Slim">
+                        </div>
+                    </div>
+
+                    <div class="form-row form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">Print Type</label>
+                            <input type="text" class="form-input" id="productPrintType" placeholder="e.g., Digital, Screen">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Tags</label>
+                            <input type="text" class="form-input" id="productTags" placeholder="tag1, tag2, tag3">
+                            <p class="form-hint">Comma-separated</p>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Short Description</label>
+                        <textarea class="form-textarea" id="productShortDescription" placeholder="Brief product description" rows="2" maxlength="500"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Full Description</label>
+                        <textarea class="form-textarea" id="productDescription" placeholder="Detailed product description" rows="3"></textarea>
+                    </div>
+
+                    <div class="collapsible-header" id="productFlagsHeader" onclick="toggleProductFlags()">
+                        <h4><i class="fa-solid fa-flag"></i>Product Flags & Status</h4>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="collapsible-content" id="productFlagsContent">
+                        <div class="form-row form-row-4">
+                            <div class="form-check"><input type="checkbox" id="productIsFeatured"><label for="productIsFeatured">Featured</label></div>
+                            <div class="form-check"><input type="checkbox" id="productIsNewArrival"><label for="productIsNewArrival">New Arrival</label></div>
+                            <div class="form-check"><input type="checkbox" id="productIsOnSale"><label for="productIsOnSale">On Sale</label></div>
+                            <div class="form-check"><input type="checkbox" id="productIsBest"><label for="productIsBest">Best Seller</label></div>
+                            <div class="form-check"><input type="checkbox" id="productIsHot"><label for="productIsHot">Hot</label></div>
+                            <div class="form-check"><input type="checkbox" id="productIsLimitedEdition"><label for="productIsLimitedEdition">Limited Edition</label></div>
+                            <div class="form-check"><input type="checkbox" id="productIsOutOfStock"><label for="productIsOutOfStock">Out of Stock</label></div>
+                        </div>
+                    </div>
+
+                    <div class="collapsible-header" id="productSeoHeader" onclick="toggleProductSeo()">
+                        <h4><i class="fa-solid fa-magnifying-glass"></i>SEO Metadata</h4>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </div>
+                    <div class="collapsible-content" id="productSeoContent">
+                        <div class="form-group"><label class="form-label">SEO Title</label><input type="text" class="form-input" id="productSeoTitle" placeholder="SEO title" maxlength="200"></div>
+                        <div class="form-group"><label class="form-label">Google SEO</label><input type="text" class="form-input" id="productGoogleSeo" placeholder="Google SEO field" maxlength="300"></div>
+                        <div class="form-group"><label class="form-label">SEO Description</label><textarea class="form-textarea" id="productSeoDescription" placeholder="SEO description" rows="2" maxlength="300"></textarea></div>
+                        <div class="form-group"><label class="form-label">SEO Keywords</label><input type="text" class="form-input" id="productSeoKeywords" placeholder="keyword1, keyword2, keyword3" maxlength="500"></div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeProductModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveProduct()" id="productSaveBtn">
+                    <i class="fa-solid fa-check"></i><span>Save Product</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal (Videos + Banners) -->
+    <div class="modal-overlay" id="productDetailModal">
+        <div class="modal xl">
+            <div class="modal-header">
+                <h3 class="modal-title" id="productDetailTitle">Product Details</h3>
+                <button class="modal-close" onclick="closeProductDetailModal()" aria-label="Close">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-mini-nav" id="productDetailTabs">
+                    <button class="tab-mini-btn active" data-subtab="videos">
+                        <i class="fa-solid fa-video"></i> Videos <span class="count-badge" id="videoCountBadge">0</span>
+                    </button>
+                    <button class="tab-mini-btn" data-subtab="banners">
+                        <i class="fa-solid fa-image"></i> Banners <span class="count-badge" id="bannerCountBadge">0</span>
+                    </button>
+                </div>
+                <div>
+                    <div class="subtab-content active" id="subtab-videos">
+                        <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+                            <button class="btn btn-primary btn-sm" onclick="openVideoModalForProduct()">
+                                <i class="fa-solid fa-plus"></i><span>Add Video</span>
+                            </button>
+                        </div>
+                        <div id="productVideoList"></div>
+                        <div class="empty-state" id="videoEmptyStateInline">
+                            <div class="empty-state-icon"><i class="fa-solid fa-video"></i></div>
+                            <h3>No Videos</h3>
+                            <p>Add videos to showcase this product.</p>
+                        </div>
+                    </div>
+                    <div class="subtab-content" id="subtab-banners">
+                        <div style="display:flex;justify-content:flex-end;margin-bottom:16px;">
+                            <button class="btn btn-primary btn-sm" onclick="openBannerModalForProduct()">
+                                <i class="fa-solid fa-plus"></i><span>Add Banner</span>
+                            </button>
+                        </div>
+                        <div id="productBannerList"></div>
+                        <div class="empty-state" id="bannerEmptyStateInline">
+                            <div class="empty-state-icon"><i class="fa-solid fa-image"></i></div>
+                            <h3>No Banners</h3>
+                            <p>Create banners to promote this product.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeProductDetailModal()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Modal -->
+    <div class="modal-overlay" id="videoModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="videoModalTitle">Add Product Video</h3>
+                <button class="modal-close" onclick="closeVideoModal()" aria-label="Close">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="videoForm" onsubmit="return false;">
+                    <input type="hidden" id="videoId" value="">
+                    <input type="hidden" id="videoProductIdHidden" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">Product ID *</label>
+                        <input type="number" class="form-input" id="videoProductId" placeholder="Enter Product ID" required min="1">
+                        <p class="form-hint">Enter the numeric Product ID (e.g., 1, 2, 3)</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Video Title</label>
+                        <input type="text" class="form-input" id="videoTitle" placeholder="Video title" maxlength="200">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subtitle</label>
+                        <input type="text" class="form-input" id="videoSubtitle" placeholder="Video subtitle" maxlength="300">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Video URL *</label>
+                        <input type="url" class="form-input" id="videoUrl" placeholder="https://example.com/video.mp4" required>
+                    </div>
+                    <div class="form-row form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">Thumbnail URL</label>
+                            <input type="url" class="form-input" id="videoThumbnailUrl" placeholder="https://example.com/thumb.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Click Link</label>
+                            <input type="text" class="form-input" id="videoClickLink" placeholder="/product/slug or URL">
+                        </div>
+                    </div>
+                    <div class="form-row form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-input" id="videoSortOrder" placeholder="0" value="0" min="0" max="999">
+                        </div>
+                        <div class="form-group" style="display:flex;align-items:center;padding-top:16px;">
+                            <div class="form-check">
+                                <input type="checkbox" id="videoIsActive" checked>
+                                <label for="videoIsActive">Active Status</label>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeVideoModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveVideo()" id="videoSaveBtn">
+                    <i class="fa-solid fa-check"></i><span>Save Video</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner Modal -->
+    <div class="modal-overlay" id="bannerModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="bannerModalTitle">Add Product Banner</h3>
+                <button class="modal-close" onclick="closeBannerModal()" aria-label="Close">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="bannerForm" onsubmit="return false;">
+                    <input type="hidden" id="bannerId" value="">
+                    <input type="hidden" id="bannerProductIdHidden" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">Product ID *</label>
+                        <input type="number" class="form-input" id="bannerProductId" placeholder="Enter Product ID" required min="1">
+                        <p class="form-hint">Enter the numeric Product ID (e.g., 1, 2, 3)</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Banner Title</label>
+                        <input type="text" class="form-input" id="bannerTitle" placeholder="Banner title" maxlength="200">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subtitle</label>
+                        <input type="text" class="form-input" id="bannerSubtitle" placeholder="Banner subtitle" maxlength="300">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Banner Image URL *</label>
+                        <input type="url" class="form-input" id="bannerImageUrl" placeholder="https://example.com/banner.jpg" required>
+                        <div class="img-thumb" style="width:100%;height:120px;margin-top:8px;border-radius:12px;" id="bannerImagePreview">
+                            <i class="fa-solid fa-image"></i>
+                        </div>
+                    </div>
+                    <div class="form-row form-row-2">
+                        <div class="form-group">
+                            <label class="form-label">Click Link</label>
+                            <input type="text" class="form-input" id="bannerClickLink" placeholder="/product/slug or URL">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Sort Order</label>
+                            <input type="number" class="form-input" id="bannerSortOrder" placeholder="0" value="0" min="0" max="999">
+                        </div>
+                    </div>
+                    <div class="form-group" style="display:flex;align-items:center;padding-top:16px;">
+                        <div class="form-check">
+                            <input type="checkbox" id="bannerIsActive" checked>
+                            <label for="bannerIsActive">Active Status</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="closeBannerModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveBanner()" id="bannerSaveBtn">
+                    <i class="fa-solid fa-check"></i><span>Save Banner</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="confirm-overlay" id="deleteConfirm">
+        <div class="confirm-dialog">
+            <div class="confirm-icon"><i class="fa-solid fa-trash-can"></i></div>
+            <h3 class="confirm-title" id="deleteConfirmTitle">Delete Item?</h3>
+            <p class="confirm-text" id="deleteConfirmText">Are you sure you want to delete this item? This action cannot be undone.</p>
+            <div class="confirm-actions">
+                <button class="btn btn-outline" onclick="closeDeleteConfirm()">Cancel</button>
+                <button class="btn btn-danger" onclick="confirmDelete()">
+                    <i class="fa-solid fa-trash-can"></i><span>Delete</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="/jabiyen-admin/components.js"></script>
+
+    <script>
+        (function() {
+            const API_BASE_URL = window.location.origin;
+
+            let deleteTargetId = null;
+            let deleteTargetType = null;
+            let productFlagsOpen = false;
+            let productSeoOpen = false;
+            let currentPage = 1;
+            let debounceTimer = null;
+            let activeProductId = null;
+            let activeSubtab = 'videos';
+
+            const productsEndpoint = '/api/jabiyen-admin/admin/products';
+            const videosEndpoint = '/api/jabiyen-admin/admin/product-videos';
+            const bannersEndpoint = '/api/jabiyen-admin/admin/product-banners';
+
+            const ADMIN_SESSION_KEY = 'jayenware_admin_session';
+
+            function readAdminToken(storage, key = ADMIN_SESSION_KEY) {
+                try {
+                    const value = storage.getItem(key);
+                    if (!value) return null;
+                    const parsed = JSON.parse(value);
+                    return parsed?.access_token || null;
+                } catch (e) {
+                    return value;
+                }
+            }
+
+            function getAdminToken() {
+                const localToken = readAdminToken(localStorage);
+                if (localToken) return localToken;
+
+                const sessionToken = readAdminToken(sessionStorage);
+                if (sessionToken) {
+                    try { localStorage.setItem(ADMIN_SESSION_KEY, sessionStorage.getItem(ADMIN_SESSION_KEY)); } catch (e) {}
+                    return sessionToken;
+                }
+
+                return null;
+            }
+
+            function clearAdminSession() {
+                localStorage.removeItem(ADMIN_SESSION_KEY);
+                sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            }
+
+            function checkAdminAuth() {
+                if (!getAdminToken()) { window.location.href ='/jabiyen-admin/signin.html?type=admin&message=admin_required'; return false; }
+                return true;
+            }
+
+            function showToast(message, type = 'info') {
+                const container = document.getElementById('toastContainer');
+                const toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.innerHTML = `<i class="fa-solid fa-${type==='success'?'check-circle':type==='error'?'exclamation-circle':'info-circle'}"></i> <span>${escapeHTML(message)}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => { toast.style.opacity='0'; toast.style.transform='translateY(-20px)'; toast.style.transition='all 0.3s ease'; setTimeout(() => toast.remove(), 300); }, 3500);
+            }
+
+            // ==================== PRODUCTS ====================
+            async function loadProducts(page = 1) {
+                currentPage = page;
+                const token = getAdminToken();
+                if (!token) return;
+                const tbody = document.getElementById('productTableBody');
+                const emptyState = document.getElementById('productEmptyState');
+                const pagination = document.getElementById('productPagination');
+                tbody.innerHTML = '<tr><td colspan="8"><div class="skeleton" style="width:100%;height:60px;"></div></td></tr>';
+                emptyState.style.display = 'none';
+                pagination.innerHTML = '';
+
+                const params = new URLSearchParams({
+                    page: page, limit: 15,
+                    search: document.getElementById('productSearch')?.value || '',
+                    category_id: document.getElementById('productCategoryFilter')?.value || '',
+                    gender: document.getElementById('productGenderFilter')?.value || '',
+                    sort_by: 'created_at', sort_order: 'desc'
+                });
+                params.set('product_status', document.getElementById('productStatusFilter')?.value || 'active');
+                const flagFilter = document.getElementById('productFlagFilter')?.value;
+                if (flagFilter) params.set(flagFilter, 'true');
+
+                try {
+                    const res = await fetch(`${API_BASE_URL}${productsEndpoint}?${params}`, { headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' } });
+                    if (res.status === 401 || res.status === 403) { clearAdminSession(); window.location.href ='/jabiyen-admin/signin.html?type=admin&message=session_expired'; return; }
+                    const data = await res.json();
+                    if (!res.ok || data.success !== true) throw new Error(data.error || data.message || `Product request failed (${res.status})`);
+                    renderProductsTable(data.products || []);
+                    document.getElementById('productTotalCount').textContent = data.pagination?.total || 0;
+                    renderPagination(data.pagination);
+                } catch(e) {
+                    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:#dc2626;">${escapeHTML(e.message || 'Failed to load products.')} <button onclick="loadProducts()" style="color:#007aff;text-decoration:underline;cursor:pointer;font-weight:600;background:none;border:none;">Retry</button></td></tr>`;
+                }
+            }
+
+            function debounceLoadProducts() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => loadProducts(1), 400);
+            }
+
+            function renderPagination(pagination) {
+                const container = document.getElementById('productPagination');
+                if (!pagination || pagination.totalPages <= 1) { container.innerHTML = ''; return; }
+                let html = `<button ${pagination.page <= 1 ? 'disabled' : ''} onclick="loadProducts(${pagination.page - 1})"><i class="fa-solid fa-chevron-left"></i></button>`;
+                for (let i = 1; i <= pagination.totalPages; i++) {
+                    html += `<button class="${i === pagination.page ? 'active' : ''}" onclick="loadProducts(${i})">${i}</button>`;
+                }
+                html += `<button ${pagination.page >= pagination.totalPages ? 'disabled' : ''} onclick="loadProducts(${pagination.page + 1})"><i class="fa-solid fa-chevron-right"></i></button>`;
+                html += `<span>Page ${pagination.page} of ${pagination.totalPages}</span>`;
+                container.innerHTML = html;
+            }
+
+            function renderProductsTable(products) {
+                const tbody = document.getElementById('productTableBody');
+                const emptyState = document.getElementById('productEmptyState');
+                if (!products.length) { tbody.innerHTML = ''; emptyState.style.display = 'block'; return; }
+                emptyState.style.display = 'none';
+                tbody.innerHTML = products.map(p => {
+                    let flags = [];
+                    if (p.is_featured) flags.push('<span class="flag-badge featured">Featured</span>');
+                    if (p.is_new_arrival) flags.push('<span class="flag-badge new">New</span>');
+                    if (p.is_on_sale) flags.push('<span class="flag-badge sale">Sale</span>');
+                    if (p.is_best) flags.push('<span class="flag-badge best">Best</span>');
+                    if (p.is_hot) flags.push('<span class="flag-badge hot">Hot</span>');
+                    if (p.is_limited_edition) flags.push('<span class="flag-badge limited">Limited</span>');
+                    if (p.is_out_of_stock) flags.push('<span class="flag-badge oos">OOS</span>');
+                    return `<tr>
+                        <td><span class="product-id-badge">#${p.id}</span></td>
+                        <td><div class="img-thumb">${p.img ? `<img src="${escapeHTML(p.img)}" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-image\\'></i>'">` : '<i class="fa-solid fa-image"></i>'}</div></td>
+                        <td>
+                            <span style="font-weight:600;display:block;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHTML(p.title)}</span>
+                            ${p.sku ? `<span style="font-size:11px;color:var(--accent);font-family:'Sora',monospace;display:block;">SKU: ${escapeHTML(p.sku)}</span>` : '<span style="font-size:11px;color:#b0b0b5;display:block;">SKU: —</span>'}
+                            ${p.barcode ? `<span style="font-size:11px;color:#2563eb;font-family:'Sora',monospace;display:block;">Barcode: ${escapeHTML(p.barcode)}</span>` : '<span style="font-size:11px;color:#b0b0b5;display:block;">Barcode: —</span>'}
+                        </td>
+                        <td><span style="font-size:12px;color:var(--accent);">${p.category?.name || '-'}</span></td>
+                        <td>
+                            <span style="font-weight:700;">৳${p.price || 0}</span>
+                            ${p.old_price ? `<span style="font-size:11px;color:var(--accent);text-decoration:line-through;margin-left:6px;">৳${p.old_price}</span>` : ''}
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:6px;align-items:center;">
+                                <span class="count-badge" style="cursor:pointer;" onclick="openProductDetailModal(${p.id}, 'videos')" title="View Videos"><i class="fa-solid fa-video"></i> ${p.video_count || 0}</span>
+                                <span class="count-badge" style="cursor:pointer;" onclick="openProductDetailModal(${p.id}, 'banners')" title="View Banners"><i class="fa-solid fa-image"></i> ${p.banner_count || 0}</span>
+                            </div>
+                        </td>
+                        <td><span class="status-badge ${p.is_active === false || p.is_out_of_stock ? 'warning' : 'active'}"><span class="status-dot ${p.is_active === false || p.is_out_of_stock ? 'inactive' : 'active'}"></span>${p.is_active === false ? 'Archived' : p.is_out_of_stock ? 'Out of Stock' : 'Available'}</span></td>
+                        <td style="text-align:right;">
+                            <div class="actions-cell" style="justify-content:flex-end;">
+                                <button class="action-btn view" onclick="openProductDetailModal(${p.id})" title="Media"><i class="fa-solid fa-photo-film"></i></button>
+                                <button class="action-btn edit" onclick="openProductModal(${p.id})" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                ${p.is_active === false ? `<button class="action-btn toggle" onclick="restoreProduct(${p.id})" title="Restore to storefront"><i class="fa-solid fa-rotate-left"></i></button>` : `<button class="action-btn toggle" onclick="duplicateProduct(${p.id})" title="Duplicate"><i class="fa-solid fa-copy"></i></button><button class="action-btn delete" onclick="openDeleteConfirm(${p.id}, 'product', '${escapeHTML(p.title).replace(/'/g, "\\'")}')" title="Delete"><i class="fa-solid fa-trash-can"></i></button>`}
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('');
+            }
+
+            // ==================== PRODUCT MODAL ====================
+            async function openProductModal(productId = null) {
+                await loadCategoryDropdowns();
+                document.getElementById('productModalTitle').textContent = productId ? 'Edit Product' : 'Add New Product';
+                document.getElementById('productId').value = productId || '';
+
+                if (productId) {
+                    const token = getAdminToken();
+                    const res = await fetch(`${API_BASE_URL}${productsEndpoint}/${productId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (data.success) {
+                        const p = data.product;
+                        document.getElementById('productTitle').value = p.title || '';
+                        document.getElementById('productSku').value = p.sku || '';
+                        document.getElementById('productBarcode').value = p.barcode || '';
+                        document.getElementById('productCategoryId').value = p.category_id || '';
+                        await loadSubcategoriesForProduct();
+                        document.getElementById('productSubcategoryId').value = p.subcategory_id || '';
+                        document.getElementById('productGender').value = p.gender || 'Unisex';
+                        document.getElementById('productPrice').value = p.price || 0;
+                        document.getElementById('productOldPrice').value = p.old_price || '';
+                        document.getElementById('productImage').value = p.img || '';
+                        document.getElementById('productImages').value = p.images || '';
+                        document.getElementById('productFabricType').value = p.fabric_type || '';
+                        document.getElementById('productGsmType').value = p.gsm_type || '';
+                        document.getElementById('productFitType').value = p.fit_type || '';
+                        document.getElementById('productPrintType').value = p.print_type || '';
+                        document.getElementById('productTags').value = p.tags || '';
+                        document.getElementById('productShortDescription').value = p.short_description || '';
+                        document.getElementById('productDescription').value = p.description || '';
+                        document.getElementById('productIsFeatured').checked = p.is_featured;
+                        document.getElementById('productIsNewArrival').checked = p.is_new_arrival;
+                        document.getElementById('productIsOnSale').checked = p.is_on_sale;
+                        document.getElementById('productIsBest').checked = p.is_best;
+                        document.getElementById('productIsHot').checked = p.is_hot;
+                        document.getElementById('productIsLimitedEdition').checked = p.is_limited_edition;
+                        document.getElementById('productIsOutOfStock').checked = p.is_out_of_stock;
+                        document.getElementById('productSeoTitle').value = p.seo_title || '';
+                        document.getElementById('productGoogleSeo').value = p.google_seo || '';
+                        document.getElementById('productSeoDescription').value = p.seo_description || '';
+                        document.getElementById('productSeoKeywords').value = p.seo_keywords || '';
+                        updateProductImagePreview(p.img);
+                    }
+                } else {
+                    document.getElementById('productForm').reset();
+                    document.getElementById('productSku').value = '';
+                    document.getElementById('productBarcode').value = '';
+                    document.getElementById('productGender').value = 'Unisex';
+                    document.getElementById('productPrice').value = '';
+                    document.getElementById('productOldPrice').value = '';
+                    document.getElementById('productSubcategoryId').innerHTML = '<option value="">Select Subcategory</option>';
+                    resetProductImagePreview();
+                }
+                resetCollapsibles();
+                document.getElementById('productModal').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeProductModal() {
+                document.getElementById('productModal').classList.remove('show');
+                document.body.style.overflow = '';
+            }
+
+            async function saveProduct() {
+                const title = document.getElementById('productTitle').value.trim();
+                if (!title) { showToast('Product title is required', 'error'); return; }
+                const token = getAdminToken();
+                if (!token) return;
+
+                const productData = {
+                    title, category_id: document.getElementById('productCategoryId').value ? parseInt(document.getElementById('productCategoryId').value) : null,
+                    sku: document.getElementById('productSku').value.trim() || null,
+                    barcode: document.getElementById('productBarcode').value.trim() || null,
+                    subcategory_id: document.getElementById('productSubcategoryId').value ? parseInt(document.getElementById('productSubcategoryId').value) : null,
+                    gender: document.getElementById('productGender').value,
+                    price: parseFloat(document.getElementById('productPrice').value) || 0,
+                    old_price: document.getElementById('productOldPrice').value ? parseFloat(document.getElementById('productOldPrice').value) : null,
+                    img: document.getElementById('productImage').value.trim() || null,
+                    images: document.getElementById('productImages').value.trim() || null,
+                    fabric_type: document.getElementById('productFabricType').value.trim() || null,
+                    gsm_type: document.getElementById('productGsmType').value.trim() || null,
+                    fit_type: document.getElementById('productFitType').value.trim() || null,
+                    print_type: document.getElementById('productPrintType').value.trim() || null,
+                    tags: document.getElementById('productTags').value.trim() || null,
+                    short_description: document.getElementById('productShortDescription').value.trim() || null,
+                    description: document.getElementById('productDescription').value.trim() || null,
+                    is_featured: document.getElementById('productIsFeatured').checked,
+                    is_new_arrival: document.getElementById('productIsNewArrival').checked,
+                    is_on_sale: document.getElementById('productIsOnSale').checked,
+                    is_best: document.getElementById('productIsBest').checked,
+                    is_hot: document.getElementById('productIsHot').checked,
+                    is_limited_edition: document.getElementById('productIsLimitedEdition').checked,
+                    is_out_of_stock: document.getElementById('productIsOutOfStock').checked,
+                    seo_title: document.getElementById('productSeoTitle').value.trim() || null,
+                    google_seo: document.getElementById('productGoogleSeo').value.trim() || null,
+                    seo_description: document.getElementById('productSeoDescription').value.trim() || null,
+                    seo_keywords: document.getElementById('productSeoKeywords').value.trim() || null
+                };
+
+                const productId = document.getElementById('productId').value;
+                const url = productId ? `${API_BASE_URL}${productsEndpoint}/${productId}` : `${API_BASE_URL}${productsEndpoint}`;
+                const method = productId ? 'PUT' : 'POST';
+
+                const btn = document.getElementById('productSaveBtn');
+                btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Saving...</span>';
+                try {
+                    const res = await fetch(url, { method, headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(productData) });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        showToast(productId ? 'Product updated' : 'Product created', 'success');
+                        closeProductModal(); loadProducts(currentPage);
+                    } else throw new Error(data.error || 'Failed');
+                } catch(e) { showToast(e.message, 'error'); }
+                finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Save Product</span>'; }
+            }
+
+            async function duplicateProduct(id) {
+                const token = getAdminToken();
+                if (!token) return;
+                try {
+                    const res = await fetch(`${API_BASE_URL}${productsEndpoint}/${id}/duplicate`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (res.ok && data.success) { showToast('Product duplicated', 'success'); loadProducts(currentPage); }
+                    else throw new Error(data.error);
+                } catch(e) { showToast(e.message, 'error'); }
+            }
+
+            // ==================== PRODUCT DETAIL MODAL (Videos + Banners) ====================
+            async function openProductDetailModal(productId, subtab = 'videos') {
+                activeProductId = productId;
+                document.getElementById('productDetailTitle').textContent = `Product #${productId} — Media`;
+                document.getElementById('productDetailModal').classList.add('show');
+                document.body.style.overflow = 'hidden';
+
+                document.querySelectorAll('.tab-mini-btn').forEach(b => b.classList.remove('active'));
+                document.querySelector(`[data-subtab="${subtab}"]`)?.classList.add('active');
+
+                document.querySelectorAll('.subtab-content').forEach(c => c.style.display = 'none');
+                document.getElementById(`subtab-${subtab}`).style.display = 'block';
+                activeSubtab = subtab;
+
+                if (subtab === 'videos') await loadVideosForProduct(productId);
+                else await loadBannersForProduct(productId);
+            }
+
+            function closeProductDetailModal() {
+                document.getElementById('productDetailModal').classList.remove('show');
+                document.body.style.overflow = '';
+                activeProductId = null;
+            }
+
+            async function loadVideosForProduct(productId) {
+                const token = getAdminToken();
+                if (!token) return;
+                const listEl = document.getElementById('productVideoList');
+                const emptyEl = document.getElementById('videoEmptyStateInline');
+                listEl.innerHTML = '<div class="skeleton" style="width:100%;height:60px;"></div>';
+                emptyEl.style.display = 'none';
+
+                try {
+                    const res = await fetch(`${API_BASE_URL}/api/jabiyen-admin/admin/products/${productId}/videos`, { headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (data.success) {
+                        const videos = data.videos || [];
+                        document.getElementById('videoCountBadge').textContent = videos.length;
+                        if (!videos.length) { listEl.innerHTML = ''; emptyEl.style.display = 'block'; return; }
+                        listEl.innerHTML = videos.map(v => `
+                            <div class="media-card">
+                                <div class="media-thumb" style="background:#1d1d1f;">
+                                    ${v.thumbnail_url ? `<img src="${escapeHTML(v.thumbnail_url)}" onerror="this.innerHTML='<i class=\\'fa-solid fa-play\\' style=\\'color:#fff;font-size:14px;\\'></i>'">` : '<i class="fa-solid fa-play" style="color:#fff;font-size:14px;"></i>'}
+                                </div>
+                                <div class="media-info">
+                                    <h5>${escapeHTML(v.title || 'Untitled Video')}</h5>
+                                    <p>${escapeHTML(v.subtitle || 'No subtitle')} | Order: ${v.sort_order || 0}</p>
+                                    <span class="status-badge ${v.is_active ? 'active' : 'inactive'}"><span class="status-dot ${v.is_active ? 'active' : 'inactive'}"></span>${v.is_active ? 'Active' : 'Inactive'}</span>
+                                </div>
+                                <div class="actions-cell">
+                                    <button class="action-btn edit" onclick="openVideoModalForEdit(${v.id})"><i class="fa-solid fa-pen"></i></button>
+                                    <button class="action-btn toggle" onclick="toggleVideoStatusFromDetail(${v.id}, ${productId})"><i class="fa-solid fa-${v.is_active ? 'eye-slash' : 'eye'}"></i></button>
+                                    <button class="action-btn delete" onclick="openDeleteConfirm(${v.id}, 'video', 'Video #${v.id}')"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                } catch(e) { listEl.innerHTML = '<p style="color:#dc2626;text-align:center;">Failed to load videos. <button onclick="loadVideosForProduct(' + productId + ')" style="color:#007aff;cursor:pointer;font-weight:600;background:none;border:none;">Retry</button></p>'; }
+            }
+
+            async function loadBannersForProduct(productId) {
+                const token = getAdminToken();
+                if (!token) return;
+                const listEl = document.getElementById('productBannerList');
+                const emptyEl = document.getElementById('bannerEmptyStateInline');
+                listEl.innerHTML = '<div class="skeleton" style="width:100%;height:60px;"></div>';
+                emptyEl.style.display = 'none';
+
+                try {
+                    const res = await fetch(`${API_BASE_URL}/api/jabiyen-admin/admin/products/${productId}/banners`, { headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (data.success) {
+                        const banners = data.banners || [];
+                        document.getElementById('bannerCountBadge').textContent = banners.length;
+                        if (!banners.length) { listEl.innerHTML = ''; emptyEl.style.display = 'block'; return; }
+                        listEl.innerHTML = banners.map(b => `
+                            <div class="media-card">
+                                <div class="media-thumb">
+                                    ${b.banner_url ? `<img src="${escapeHTML(b.banner_url)}" onerror="this.innerHTML='<i class=\\'fa-solid fa-image\\'></i>'">` : '<i class="fa-solid fa-image"></i>'}
+                                </div>
+                                <div class="media-info">
+                                    <h5>${escapeHTML(b.title || 'Untitled Banner')}</h5>
+                                    <p>${escapeHTML(b.subtitle || 'No subtitle')} | Order: ${b.sort_order || 0}</p>
+                                    <span class="status-badge ${b.is_active ? 'active' : 'inactive'}"><span class="status-dot ${b.is_active ? 'active' : 'inactive'}"></span>${b.is_active ? 'Active' : 'Inactive'}</span>
+                                </div>
+                                <div class="actions-cell">
+                                    <button class="action-btn edit" onclick="openBannerModalForEdit(${b.id})"><i class="fa-solid fa-pen"></i></button>
+                                    <button class="action-btn toggle" onclick="toggleBannerStatusFromDetail(${b.id}, ${productId})"><i class="fa-solid fa-${b.is_active ? 'eye-slash' : 'eye'}"></i></button>
+                                    <button class="action-btn delete" onclick="openDeleteConfirm(${b.id}, 'banner', 'Banner #${b.id}')"><i class="fa-solid fa-trash-can"></i></button>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                } catch(e) { listEl.innerHTML = '<p style="color:#dc2626;text-align:center;">Failed to load banners. <button onclick="loadBannersForProduct(' + productId + ')" style="color:#007aff;cursor:pointer;font-weight:600;background:none;border:none;">Retry</button></p>'; }
+            }
+
+            function openVideoModalForProduct() {
+                if (!activeProductId) return;
+                document.getElementById('videoProductId').value = activeProductId;
+                document.getElementById('videoId').value = '';
+                document.getElementById('videoForm').reset();
+                document.getElementById('videoSortOrder').value = 0;
+                document.getElementById('videoProductId').value = activeProductId;
+                document.getElementById('videoIsActive').checked = true;
+                document.getElementById('videoModalTitle').textContent = `Add Video for Product #${activeProductId}`;
+                document.getElementById('videoModal').classList.add('show');
+            }
+
+            function openBannerModalForProduct() {
+                if (!activeProductId) return;
+                document.getElementById('bannerProductId').value = activeProductId;
+                document.getElementById('bannerId').value = '';
+                document.getElementById('bannerForm').reset();
+                resetBannerPreview();
+                document.getElementById('bannerSortOrder').value = 0;
+                document.getElementById('bannerProductId').value = activeProductId;
+                document.getElementById('bannerIsActive').checked = true;
+                document.getElementById('bannerModalTitle').textContent = `Add Banner for Product #${activeProductId}`;
+                document.getElementById('bannerModal').classList.add('show');
+            }
+
+            async function openVideoModalForEdit(videoId) {
+                await openVideoModal(videoId);
+            }
+
+            async function openBannerModalForEdit(bannerId) {
+                await openBannerModal(bannerId);
+            }
+
+            async function toggleVideoStatusFromDetail(videoId, productId) {
+                await toggleVideoStatus(videoId);
+                await loadVideosForProduct(productId);
+            }
+
+            async function toggleBannerStatusFromDetail(bannerId, productId) {
+                await toggleBannerStatus(bannerId);
+                await loadBannersForProduct(productId);
+            }
+
+            // ==================== VIDEO MODAL ====================
+            async function openVideoModal(videoId = null) {
+                document.getElementById('videoModalTitle').textContent = videoId ? 'Edit Video' : 'Add Product Video';
+                document.getElementById('videoId').value = videoId || '';
+                if (videoId) {
+                    const token = getAdminToken();
+                    const res = await fetch(`${API_BASE_URL}${videosEndpoint}/${videoId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (data.success) {
+                        const v = data.video;
+                        document.getElementById('videoProductId').value = v.product_id || '';
+                        document.getElementById('videoTitle').value = v.title || '';
+                        document.getElementById('videoSubtitle').value = v.subtitle || '';
+                        document.getElementById('videoUrl').value = v.video_url || '';
+                        document.getElementById('videoThumbnailUrl').value = v.thumbnail_url || '';
+                        document.getElementById('videoClickLink').value = v.click_link || '';
+                        document.getElementById('videoSortOrder').value = v.sort_order || 0;
+                        document.getElementById('videoIsActive').checked = v.is_active;
+                    }
+                } else {
+                    document.getElementById('videoForm').reset();
+                    document.getElementById('videoSortOrder').value = 0;
+                    if (activeProductId) document.getElementById('videoProductId').value = activeProductId;
+                }
+                document.getElementById('videoModal').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeVideoModal() { document.getElementById('videoModal').classList.remove('show'); document.body.style.overflow = ''; }
+
+            async function saveVideo() {
+                const productId = parseInt(document.getElementById('videoProductId').value);
+                const videoUrl = document.getElementById('videoUrl').value.trim();
+                if (!productId || !videoUrl) { showToast('Product ID and video URL required', 'error'); return; }
+                const token = getAdminToken();
+                const videoData = {
+                    product_id: productId, title: document.getElementById('videoTitle').value.trim() || null,
+                    subtitle: document.getElementById('videoSubtitle').value.trim() || null, video_url: videoUrl,
+                    thumbnail_url: document.getElementById('videoThumbnailUrl').value.trim() || null,
+                    click_link: document.getElementById('videoClickLink').value.trim() || null,
+                    sort_order: parseInt(document.getElementById('videoSortOrder').value) || 0,
+                    is_active: document.getElementById('videoIsActive').checked
+                };
+                const id = document.getElementById('videoId').value;
+                const url = id ? `${API_BASE_URL}${videosEndpoint}/${id}` : `${API_BASE_URL}${videosEndpoint}`;
+                const btn = document.getElementById('videoSaveBtn');
+                btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Saving...</span>';
+                try {
+                    const res = await fetch(url, { method: id ? 'PUT' : 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(videoData) });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        showToast('Video saved', 'success');
+                        closeVideoModal();
+                        if (activeProductId) await loadVideosForProduct(activeProductId);
+                        else loadProducts(currentPage);
+                    } else throw new Error(data.error);
+                } catch(e) { showToast(e.message, 'error'); }
+                finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Save Video</span>'; }
+            }
+
+            async function toggleVideoStatus(id) {
+                const token = getAdminToken();
+                try {
+                    const res = await fetch(`${API_BASE_URL}${videosEndpoint}/${id}/toggle`, { method: 'PATCH', headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (res.ok) { showToast('Status updated', 'success'); return true; }
+                } catch(e) { showToast(e.message, 'error'); }
+                return false;
+            }
+
+            // ==================== BANNER MODAL ====================
+            async function openBannerModal(bannerId = null) {
+                document.getElementById('bannerModalTitle').textContent = bannerId ? 'Edit Banner' : 'Add Product Banner';
+                document.getElementById('bannerId').value = bannerId || '';
+                if (bannerId) {
+                    const token = getAdminToken();
+                    const res = await fetch(`${API_BASE_URL}${bannersEndpoint}/${bannerId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (data.success) {
+                        const b = data.banner;
+                        document.getElementById('bannerProductId').value = b.product_id || '';
+                        document.getElementById('bannerTitle').value = b.title || '';
+                        document.getElementById('bannerSubtitle').value = b.subtitle || '';
+                        document.getElementById('bannerImageUrl').value = b.banner_url || '';
+                        document.getElementById('bannerClickLink').value = b.click_link || '';
+                        document.getElementById('bannerSortOrder').value = b.sort_order || 0;
+                        document.getElementById('bannerIsActive').checked = b.is_active;
+                        updateBannerPreview(b.banner_url);
+                    }
+                } else {
+                    document.getElementById('bannerForm').reset();
+                    resetBannerPreview();
+                    document.getElementById('bannerSortOrder').value = 0;
+                    if (activeProductId) document.getElementById('bannerProductId').value = activeProductId;
+                }
+                document.getElementById('bannerModal').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeBannerModal() { document.getElementById('bannerModal').classList.remove('show'); document.body.style.overflow = ''; }
+
+            async function saveBanner() {
+                const productId = parseInt(document.getElementById('bannerProductId').value);
+                const bannerUrl = document.getElementById('bannerImageUrl').value.trim();
+                if (!productId || !bannerUrl) { showToast('Product ID and banner URL required', 'error'); return; }
+                const token = getAdminToken();
+                const bannerData = {
+                    product_id: productId, title: document.getElementById('bannerTitle').value.trim() || null,
+                    subtitle: document.getElementById('bannerSubtitle').value.trim() || null, banner_url: bannerUrl,
+                    click_link: document.getElementById('bannerClickLink').value.trim() || null,
+                    sort_order: parseInt(document.getElementById('bannerSortOrder').value) || 0,
+                    is_active: document.getElementById('bannerIsActive').checked
+                };
+                const id = document.getElementById('bannerId').value;
+                const url = id ? `${API_BASE_URL}${bannersEndpoint}/${id}` : `${API_BASE_URL}${bannersEndpoint}`;
+                const btn = document.getElementById('bannerSaveBtn');
+                btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i><span>Saving...</span>';
+                try {
+                    const res = await fetch(url, { method: id ? 'PUT' : 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(bannerData) });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        showToast('Banner saved', 'success');
+                        closeBannerModal();
+                        if (activeProductId) await loadBannersForProduct(activeProductId);
+                        else loadProducts(currentPage);
+                    } else throw new Error(data.error);
+                } catch(e) { showToast(e.message, 'error'); }
+                finally { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-check"></i><span>Save Banner</span>'; }
+            }
+
+            async function toggleBannerStatus(id) {
+                const token = getAdminToken();
+                try {
+                    const res = await fetch(`${API_BASE_URL}${bannersEndpoint}/${id}/toggle`, { method: 'PATCH', headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (res.ok) { showToast('Status updated', 'success'); return true; }
+                } catch(e) { showToast(e.message, 'error'); }
+                return false;
+            }
+
+            // ==================== HELPERS ====================
+            async function loadCategoryDropdowns() {
+                const token = getAdminToken();
+                try {
+                    const res = await fetch(`${API_BASE_URL}/api/jabiyen-admin/admin/categories`, { headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (data.success) {
+                        const options = '<option value="">Select Category</option>' + data.categories.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
+                        document.getElementById('productCategoryFilter').innerHTML = '<option value="">All Categories</option>' + data.categories.map(c => `<option value="${c.id}">${escapeHTML(c.name)}</option>`).join('');
+                        document.getElementById('productCategoryId').innerHTML = options;
+                    }
+                } catch(e) {}
+            }
+
+            async function loadSubcategoriesForProduct() {
+                const catId = document.getElementById('productCategoryId').value;
+                const select = document.getElementById('productSubcategoryId');
+                select.innerHTML = '<option value="">Select Subcategory</option>';
+                if (!catId) return;
+                const token = getAdminToken();
+                try {
+                    const res = await fetch(`${API_BASE_URL}/api/jabiyen-admin/admin/subcategories?category_id=${catId}`, { headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (data.success) select.innerHTML = '<option value="">Select Subcategory</option>' + data.subcategories.map(s => `<option value="${s.id}">${escapeHTML(s.name)}</option>`).join('');
+                } catch(e) {}
+            }
+
+            function updateProductImagePreview(url) {
+                const container = document.getElementById('productImagePreview');
+                if (url) container.innerHTML = `<img src="${escapeHTML(url)}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-image\\'></i>'">`;
+                else resetProductImagePreview();
+            }
+
+            function resetProductImagePreview() { document.getElementById('productImagePreview').innerHTML = '<i class="fa-solid fa-image"></i>'; }
+            function updateBannerPreview(url) {
+                const container = document.getElementById('bannerImagePreview');
+                if (url) container.innerHTML = `<img src="${escapeHTML(url)}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid fa-image\\'></i>'">`;
+                else resetBannerPreview();
+            }
+            function resetBannerPreview() { document.getElementById('bannerImagePreview').innerHTML = '<i class="fa-solid fa-image"></i>'; }
+
+            function toggleProductFlags() {
+                productFlagsOpen = !productFlagsOpen;
+                document.getElementById('productFlagsHeader').classList.toggle('open', productFlagsOpen);
+                document.getElementById('productFlagsContent').classList.toggle('open', productFlagsOpen);
+            }
+            function toggleProductSeo() {
+                productSeoOpen = !productSeoOpen;
+                document.getElementById('productSeoHeader').classList.toggle('open', productSeoOpen);
+                document.getElementById('productSeoContent').classList.toggle('open', productSeoOpen);
+            }
+            function resetCollapsibles() {
+                productFlagsOpen = false; productSeoOpen = false;
+                document.getElementById('productFlagsHeader').classList.remove('open');
+                document.getElementById('productFlagsContent').classList.remove('open');
+                document.getElementById('productSeoHeader').classList.remove('open');
+                document.getElementById('productSeoContent').classList.remove('open');
+            }
+
+            // Delete
+            function openDeleteConfirm(id, type, name) {
+                deleteTargetId = id; deleteTargetType = type;
+                document.getElementById('deleteConfirmTitle').textContent = `Delete ${type==='product'?'Product':type==='video'?'Video':'Banner'}?`;
+                document.getElementById('deleteConfirmText').innerHTML = `Are you sure you want to delete "<strong>${escapeHTML(name||'Untitled')}</strong>"?`;
+                document.getElementById('deleteConfirm').classList.add('show');
+                document.body.style.overflow = 'hidden';
+            }
+            function closeDeleteConfirm() { deleteTargetId = null; deleteTargetType = null; document.getElementById('deleteConfirm').classList.remove('show'); document.body.style.overflow = ''; }
+
+            async function confirmDelete() {
+                if (!deleteTargetId || !deleteTargetType) return;
+                const token = getAdminToken();
+                let endpoint = deleteTargetType === 'product' ? productsEndpoint : deleteTargetType === 'video' ? videosEndpoint : bannersEndpoint;
+                try {
+                    const res = await fetch(`${API_BASE_URL}${endpoint}/${deleteTargetId}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        showToast(data.archived ? 'Archived from the storefront; order history is preserved.' : 'Deleted successfully', 'success');
+                        closeDeleteConfirm();
+                        if (deleteTargetType === 'product') loadProducts(currentPage);
+                        else if (activeProductId) {
+                            if (deleteTargetType === 'video') await loadVideosForProduct(activeProductId);
+                            else await loadBannersForProduct(activeProductId);
+                            loadProducts(currentPage);
+                        }
+                    } else throw new Error(data.error || 'Failed');
+                } catch(e) { showToast(e.message, 'error'); closeDeleteConfirm(); }
+            }
+
+            async function restoreProduct(id) {
+                const token = getAdminToken();
+                try {
+                    const res = await fetch(`${API_BASE_URL}${productsEndpoint}/${id}/restore`, { method: 'PATCH', headers: { 'Authorization': `Bearer ${token}` } });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) throw new Error(data.error || 'Product could not be restored.');
+                    showToast('Product restored to the storefront.', 'success');
+                    await loadProducts(currentPage);
+                } catch (error) {
+                    showToast(error.message || 'Product could not be restored.', 'error');
+                }
+            }
+
+            function escapeHTML(str) { if (!str) return ''; const div = document.createElement('div'); div.textContent = str; return div.innerHTML; }
+
+            // Global exposure
+            window.loadProducts = loadProducts;
+            window.debounceLoadProducts = debounceLoadProducts;
+            window.openProductModal = openProductModal;
+            window.closeProductModal = closeProductModal;
+            window.saveProduct = saveProduct;
+            window.duplicateProduct = duplicateProduct;
+            window.openProductDetailModal = openProductDetailModal;
+            window.closeProductDetailModal = closeProductDetailModal;
+            window.openVideoModal = openVideoModal;
+            window.closeVideoModal = closeVideoModal;
+            window.saveVideo = saveVideo;
+            window.toggleVideoStatus = toggleVideoStatus;
+            window.openVideoModalForEdit = openVideoModalForEdit;
+            window.toggleVideoStatusFromDetail = toggleVideoStatusFromDetail;
+            window.openBannerModal = openBannerModal;
+            window.closeBannerModal = closeBannerModal;
+            window.saveBanner = saveBanner;
+            window.toggleBannerStatus = toggleBannerStatus;
+            window.openBannerModalForEdit = openBannerModalForEdit;
+            window.toggleBannerStatusFromDetail = toggleBannerStatusFromDetail;
+            window.openDeleteConfirm = openDeleteConfirm;
+            window.closeDeleteConfirm = closeDeleteConfirm;
+            window.confirmDelete = confirmDelete;
+            window.restoreProduct = restoreProduct;
+            window.toggleProductFlags = toggleProductFlags;
+            window.toggleProductSeo = toggleProductSeo;
+            window.loadSubcategoriesForProduct = loadSubcategoriesForProduct;
+            window.loadVideosForProduct = loadVideosForProduct;
+            window.loadBannersForProduct = loadBannersForProduct;
+            window.openVideoModalForProduct = openVideoModalForProduct;
+            window.openBannerModalForProduct = openBannerModalForProduct;
+
+            document.addEventListener('DOMContentLoaded', () => {
+                if (!checkAdminAuth()) return;
+
+                ['productModal','productDetailModal','videoModal','bannerModal'].forEach(id => {
+                    document.getElementById(id).addEventListener('click', function(e) {
+                        if (e.target === this) {
+                            if(id==='productModal') closeProductModal();
+                            else if(id==='productDetailModal') closeProductDetailModal();
+                            else if(id==='videoModal') closeVideoModal();
+                            else closeBannerModal();
+                        }
+                    });
+                });
+                document.getElementById('deleteConfirm').addEventListener('click', function(e) { if (e.target === this) closeDeleteConfirm(); });
+                document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeProductModal(); closeProductDetailModal(); closeVideoModal(); closeBannerModal(); closeDeleteConfirm(); } });
+
+                document.getElementById('productImage').addEventListener('input', function() { updateProductImagePreview(this.value.trim()); });
+                document.getElementById('bannerImageUrl').addEventListener('input', function() { updateBannerPreview(this.value.trim()); });
+
+                document.querySelectorAll('.tab-mini-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const subtab = this.dataset.subtab;
+                        document.querySelectorAll('.tab-mini-btn').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        document.querySelectorAll('.subtab-content').forEach(c => c.style.display = 'none');
+                        document.getElementById(`subtab-${subtab}`).style.display = 'block';
+                        activeSubtab = subtab;
+                        if (activeProductId) {
+                            if (subtab === 'videos') loadVideosForProduct(activeProductId);
+                            else loadBannersForProduct(activeProductId);
+                        }
+                    });
+                });
+
+                if (window.JAYENWARE?.Components) {
+                    JAYENWARE.Components.initAll({ sidebarSelector: '#sidebar', topBarSelector: '#topBar' });
+                    JAYENWARE.Components.onLogout(() => { localStorage.removeItem('jayenware_admin_session'); sessionStorage.removeItem('jayenware_admin_session'); window.location.href ='/jabiyen-admin/dashboard.html'; });
+                }
+
+                loadCategoryDropdowns();
+                loadProducts();
+            });
+        })();
+    </script>
+</body>
+</html>

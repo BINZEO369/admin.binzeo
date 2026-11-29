@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <script src="/jabiyen-admin/bridge.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Admin Account | JAYENWARE</title>
+  <meta name="description" content="Manage your JAYENWARE admin account and profile" />
+  <meta name="theme-color" content="#ffffff" />
+
+  <link rel="icon" type="image/png" sizes="32x32" href="/jabiyen-admin/logo.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/jabiyen-admin/logo.png" />
+  <link rel="apple-touch-icon" href="/jabiyen-admin/logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+
+  <script src="/jabiyen-admin/fonts.js"></script>
+  <script src="/jabiyen-admin/footer.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1d1d1f',
+            accent: '#86868b',
+            soft: '#f5f5f7',
+            blue: '#007aff'
+          },
+          fontFamily: {
+            sans: ["'Inter', 'sans-serif'"],
+            serif: ["'Manrope', 'sans-serif'"],
+            mono: ["'Sora', 'sans-serif'"]
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --primary: #1d1d1f;
+      --accent: #86868b;
+      --soft: #f5f5f7;
+      --blue: #007aff;
+      --error: #ff3b30;
+      --success: #34c759;
+      --admin-gold: #f59e0b;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f5f5f7;
+      color: #1d1d1f;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 8px;
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+
+    @keyframes fadeSlideUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .account-container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 100px 16px 48px;
+    }
+
+    .account-header {
+      margin-bottom: 40px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeSlideUp 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    .account-header h1 {
+      font-family: 'Manrope', sans-serif;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0 0 6px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .account-header p {
+      font-size: 15px;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .admin-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      color: #92400e;
+      border: 1.5px solid #fbbf24;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+    }
+
+    .admin-status-badge i {
+      font-size: 14px;
+    }
+
+    .account-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .account-sidebar {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 4px 16px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeSlideUp 0.5s 0.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    }
+
+    @media (max-width: 768px) {
+      .account-sidebar {
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      border: none;
+      background: #f5f5f7;
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .sidebar-nav-item:hover {
+      background: #eaeaed;
+    }
+
+    .sidebar-nav-item.active {
+      background: #1d1d1f;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .sidebar-nav-item i {
+      font-size: 16px;
+    }
+
+    .admin-dashboard-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      text-decoration: none;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      flex: 1;
+      min-width: 180px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .admin-dashboard-btn:hover {
+      background: linear-gradient(135deg, #d97706, #b45309);
+      box-shadow: 0 6px 16px rgba(245, 158, 11, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--error);
+      background: #fff0ef;
+      border: none;
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s ease;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .logout-btn:hover {
+      background: #ffe3e1;
+      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.1);
+    }
+
+    .account-content {
+      min-height: 400px;
+    }
+
+    .content-panel {
+      display: none;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .content-panel.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .info-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 4px 16px rgba(0,0,0,0.04);
+      margin-bottom: 20px;
+    }
+
+    .admin-info-card {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1.5px solid #fbbf24;
+      border-radius: 16px;
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.15);
+      margin-bottom: 20px;
+    }
+
+    .admin-info-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .admin-info-header i {
+      font-size: 20px;
+      color: #f59e0b;
+    }
+
+    .admin-info-header h3 {
+      font-family: 'Manrope', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #92400e;
+      margin: 0;
+    }
+
+    .admin-info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 20px;
+    }
+
+    @media (max-width: 480px) {
+      .admin-info-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .admin-info-item label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #92400e;
+      opacity: 0.8;
+      margin-bottom: 4px;
+    }
+
+    .admin-info-item span {
+      display: block;
+      font-size: 14px;
+      color: #78350f;
+      font-weight: 600;
+    }
+
+    .admin-role-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .admin-role-badge.super_admin {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .admin-role-badge.admin {
+      background: #f59e0b;
+      color: #78350f;
+    }
+
+    .admin-role-badge.moderator {
+      background: #3b82f6;
+      color: #ffffff;
+    }
+
+    .profile-header-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03), 0 4px 16px rgba(0,0,0,0.04);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .avatar-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      font-size: 28px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-family: 'Manrope', sans-serif;
+      box-shadow: 0 8px 16px rgba(245, 158, 11, 0.3);
+      position: relative;
+    }
+
+    .avatar-admin-indicator {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .profile-name {
+      font-family: 'Manrope', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 4px 0;
+    }
+
+    .profile-email {
+      font-size: 14px;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .info-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .info-card-header h2 {
+      font-family: 'Manrope', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .edit-btn {
+      font-size: 13px;
+      color: var(--blue);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      padding: 6px 14px;
+      border-radius: 50px;
+      transition: all 0.2s ease;
+    }
+
+    .edit-btn:hover:not(:disabled) {
+      background: rgba(0,122,255,0.08);
+    }
+
+    .save-btn {
+      background: var(--blue);
+      color: white;
+    }
+    .save-btn:hover:not(:disabled) {
+      background: #0062cc;
+    }
+    .save-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .cancel-btn {
+      color: var(--error);
+    }
+    .cancel-btn:hover {
+      background: rgba(255, 59, 48, 0.08);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 24px;
+    }
+
+    @media (max-width: 480px) {
+      .info-grid { grid-template-columns: 1fr; }
+    }
+
+    .info-item label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .info-item span {
+      display: block;
+      font-size: 15px;
+      color: var(--primary);
+      font-weight: 500;
+      min-height: 22px;
+    }
+
+    .edit-input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1.5px solid #e5e5ea;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--primary);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .edit-input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(0,122,255,0.1);
+    }
+    .edit-input:disabled { background-color: #f5f5f7; color: var(--accent); cursor: not-allowed; }
+
+    .error-state {
+      text-align: center;
+      padding: 60px 20px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .error-state.visible { display: flex; }
+    .error-state i { font-size: 48px; color: var(--error); margin-bottom: 16px; }
+    .error-state h3 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+    .error-state p { font-size: 14px; color: var(--accent); max-width: 400px; }
+
+    .toast {
+      position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-120px);
+      background: #1d1d1f; color: #fff; padding: 14px 24px; border-radius: 50px;
+      font-size: 14px; font-weight: 500; z-index: 999; box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+      transition: transform 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+      display: flex; align-items: center; gap: 10px; max-width: 90vw;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.error { background: var(--error); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease; z-index: 9999;
+    }
+
+    .modal-overlay.active {
+      opacity: 1; pointer-events: all;
+    }
+
+    .modal-box {
+      background: #fff; border-radius: 24px; padding: 40px 32px; text-align: center;
+      transform: scale(0.9) translateY(20px); transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      max-width: 420px; width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-overlay.active .modal-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-badge {
+      width: 80px; height: 80px; background: #fff0ef; color: var(--error);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 36px; margin: 0 auto 24px; box-shadow: 0 8px 24px rgba(255,59,48,0.2);
+    }
+
+    .modal-title {
+      font-family: 'Manrope', sans-serif; font-size: 24px; font-weight: 800;
+      color: var(--primary); margin: 0 0 12px 0;
+    }
+
+    .modal-text {
+      font-size: 15px; color: var(--accent); margin: 0 0 32px 0; line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex; gap: 12px; justify-content: center;
+    }
+
+    .modal-btn {
+      flex: 1; padding: 14px 20px; border-radius: 12px; font-size: 15px;
+      font-weight: 600; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.2s; border: none;
+    }
+
+    .btn-cancel {
+      background: #f5f5f7; color: var(--primary);
+    }
+    .btn-cancel:hover { background: #eaeaed; }
+
+    .btn-confirm {
+      background: var(--error); color: #fff; box-shadow: 0 4px 12px rgba(255, 59, 48, 0.2);
+    }
+    .btn-confirm:hover { background: #e6352b; box-shadow: 0 6px 16px rgba(255, 59, 48, 0.3); }
+
+  </style>
+</head>
+<body class="antialiased">
+
+  <div id="dynamic-header"></div>
+
+  <main>
+    <div class="account-container">
+      <div class="account-header">
+        <h1>Admin Account</h1>
+        <p id="welcome-message">Welcome back, Admin</p>
+        <div id="admin-status-container">
+          <div class="admin-status-badge">
+            <i class="fa-solid fa-shield-halved"></i>
+            Administrator
+          </div>
+        </div>
+      </div>
+
+      <div class="error-state" id="error-state">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <h3>Admin Access Required</h3>
+        <p>Please sign in with your admin account to access this page.</p>
+        <button onclick="window.location.href='/jabiyen-admin/signin.html?type=admin'" style="margin-top: 16px; padding: 10px 24px; background: var(--primary); color: #fff; border: none; border-radius: 50px; cursor: pointer; font-weight: 600; font-size: 14px; font-family: 'Inter', sans-serif;">Go to Admin Sign In</button>
+      </div>
+
+      <div class="account-grid" id="account-grid" style="display:none;">
+
+        <div class="account-content">
+          <div class="content-panel active" id="panel-profile">
+            <div id="skeleton-profile">
+              <div class="info-card"><div class="skeleton" style="height:200px;"></div></div>
+            </div>
+
+            <div id="content-profile" style="display:none;">
+              <div class="admin-info-card" id="admin-info-card">
+                <div class="admin-info-header">
+                  <i class="fa-solid fa-shield-halved"></i>
+                  <h3>Administrator Access</h3>
+                </div>
+                <div class="admin-info-grid" id="admin-info-grid"></div>
+              </div>
+
+              <div class="profile-header-card" id="profile-avatar-card"></div>
+
+              <div class="info-card">
+                <div class="info-card-header">
+                  <h2>Personal Information</h2>
+                  <div class="action-buttons" id="edit-profile-actions"></div>
+                </div>
+                <div class="info-grid" id="profile-info-grid"></div>
+              </div>
+
+              <div class="info-card">
+                <div class="info-card-header"><h2>Account Details</h2></div>
+                <div class="info-grid" id="account-info-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="account-sidebar" id="account-sidebar">
+          <button class="sidebar-nav-item active" data-panel="profile">
+            <i class="fa-solid fa-user"></i> Profile
+          </button>
+
+          <a href="/dashboard" class="admin-dashboard-btn">
+            <i class="fa-solid fa-gauge-high"></i> Admin Panel
+          </a>
+
+          <button class="logout-btn" id="logout-btn">
+            <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+          </button>
+        </aside>
+
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">
+    <i class="fa-solid fa-circle-check" id="toast-icon"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <div class="modal-overlay" id="logout-modal">
+    <div class="modal-box">
+      <div class="modal-badge">
+        <i class="fa-solid fa-power-off"></i>
+      </div>
+      <h2 class="modal-title">Sign Out</h2>
+      <p class="modal-text">Are you sure you want to sign out of your admin account?</p>
+      <div class="modal-actions">
+        <button class="modal-btn btn-cancel" onclick="closeLogoutModal()">Cancel</button>
+        <button class="modal-btn btn-confirm" id="confirm-logout-btn">Yes, Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="dynamic-footer"></div>
+
+  <script src="/jabiyen-admin/components.js"></script>
+
+  <script>
+    (function() {
+      var API_BASE = window.location.origin;
+      var adminData = null;
+      var isEditingProfile = false;
+
+      // ✅ ONLY ADMIN SESSION - No user session
+      function getAdminSession() {
+        // Check admin session in localStorage
+        var stored = localStorage.getItem('jayenware_admin_session');
+        if (stored) {
+          try {
+            var parsed = JSON.parse(stored);
+            if (parsed && parsed.access_token) {
+              console.log('✅ Admin session found in localStorage');
+              return parsed;
+            }
+          } catch(e) {
+            console.error('Failed to parse admin session:', e);
+          }
+        }
+
+        // Check admin session in sessionStorage
+        var sessionStored = sessionStorage.getItem('jayenware_admin_session');
+        if (sessionStored) {
+          try {
+            var sessionParsed = JSON.parse(sessionStored);
+            if (sessionParsed && sessionParsed.access_token) {
+              console.log('✅ Admin session found in sessionStorage');
+              localStorage.setItem('jayenware_admin_session', JSON.stringify(sessionParsed));
+              return sessionParsed;
+            }
+          } catch(e) {
+            console.error('Failed to parse sessionStorage admin session:', e);
+          }
+        }
+
+        console.error('❌ No admin session found');
+        return null;
+      }
+
+      function getAdminToken() {
+        var adminSession = getAdminSession();
+        return adminSession ? adminSession.access_token : null;
+      }
+
+      function showToast(message, type) {
+        var toast = document.getElementById('toast');
+        var toastIcon = document.getElementById('toast-icon');
+        var toastMessage = document.getElementById('toast-message');
+
+        toastMessage.textContent = message;
+        toast.className = 'toast ' + (type || '') + ' show';
+        toastIcon.className = type === 'error' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-circle-check';
+
+        clearTimeout(window._toastTimeout);
+        window._toastTimeout = setTimeout(function() {
+          toast.classList.remove('show');
+        }, 4000);
+      }
+
+      // Logout Modal
+      document.getElementById('logout-btn').addEventListener('click', function() {
+        document.getElementById('logout-modal').classList.add('active');
+      });
+
+      window.closeLogoutModal = function() {
+        document.getElementById('logout-modal').classList.remove('active');
+      };
+
+      document.getElementById('confirm-logout-btn').addEventListener('click', async function() {
+        var btn = document.getElementById('confirm-logout-btn');
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Signing Out...';
+        btn.disabled = true;
+
+        try {
+          var token = getAdminToken();
+          if (token) {
+            await fetch(API_BASE + '/api/auth/logout', {
+              method: 'POST',
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+          }
+        } catch(e) {
+          console.error('Logout API error:', e);
+        }
+
+        // Clear ONLY admin sessions
+        localStorage.removeItem('jayenware_admin_session');
+        sessionStorage.removeItem('jayenware_admin_session');
+        document.cookie = 'jayenware_admin_session=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+
+        window.location.href ='/jabiyen-admin/dashboard.html';
+      });
+
+      // Profile Edit Functions
+      window.toggleEditProfile = function(state) {
+        isEditingProfile = state;
+        renderProfile();
+      };
+
+      window.saveProfileInfo = async function() {
+        var btn = document.getElementById('save-profile-btn');
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" style="margin-right:4px;"></i> Saving...';
+        btn.disabled = true;
+
+        var newFname = document.getElementById('edit-fname').value.trim();
+        var newLname = document.getElementById('edit-lname').value.trim();
+        var token = getAdminToken();
+
+        if (!token) {
+          showToast('Session expired. Please sign in again.', 'error');
+          window.location.href ='/jabiyen-admin/signin.html?type=admin';
+          return;
+        }
+
+        try {
+          var response = await fetch(API_BASE + '/api/jabiyen-admin/admin/me', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + token
+            },
+            body: JSON.stringify({
+              display_name: (newFname + ' ' + newLname).trim(),
+              username: adminData.username || (adminData.email || 'admin').split('@')[0].toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(0, 30)
+            })
+          });
+
+          if (!response.ok) {
+            if (response.status === 401) {
+              showToast('Session expired. Please sign in again.', 'error');
+              localStorage.removeItem('jayenware_admin_session');
+              window.location.href ='/jabiyen-admin/signin.html?type=admin';
+              return;
+            }
+            var errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || 'Failed to update profile');
+          }
+
+          var result = await response.json();
+          var payload = result.data || result;
+          if (payload.profile) {
+            adminData.display_name = payload.profile.display_name || adminData.display_name;
+            adminData.username = payload.profile.username || adminData.username;
+          }
+
+          showToast('Profile updated successfully!');
+          isEditingProfile = false;
+          renderProfile();
+
+        } catch (error) {
+          console.error('Profile update error:', error);
+          showToast(error.message || 'Failed to update profile', 'error');
+          btn.innerHTML = 'Save';
+          btn.disabled = false;
+        }
+      };
+
+      function renderProfile() {
+        document.getElementById('skeleton-profile').style.display = 'none';
+        document.getElementById('content-profile').style.display = 'block';
+
+        // Render admin info card
+        var adminCard = document.getElementById('admin-info-card');
+        var adminGrid = document.getElementById('admin-info-grid');
+
+        if (adminData) {
+          adminCard.style.display = 'block';
+
+          var roleClass = adminData.role === 'super_admin' ? 'super_admin' :
+                         adminData.role === 'admin' ? 'admin' : 'moderator';
+
+          adminGrid.innerHTML = `
+            <div class="admin-info-item">
+              <label>Admin Role</label>
+              <span><span class="admin-role-badge ${roleClass}">${(adminData.role || 'admin').replace('_', ' ')}</span></span>
+            </div>
+            <div class="admin-info-item">
+              <label>Admin Name</label>
+              <span>${escapeHTML(adminData.display_name || adminData.full_name || 'N/A')}</span>
+            </div>
+            <div class="admin-info-item">
+              <label>Admin Email</label>
+              <span>${escapeHTML(adminData.email || 'N/A')}</span>
+            </div>
+            <div class="admin-info-item">
+              <label>Last Login</label>
+              <span>${formatDateTime(adminData.last_login || new Date().toISOString())}</span>
+            </div>
+          `;
+        }
+
+        // Render avatar
+        var fullName = adminData?.display_name || adminData?.full_name || 'Admin User';
+        var nameParts = fullName.split(' ');
+        var initials = (nameParts[0]?.charAt(0) || 'A').toUpperCase() +
+                      (nameParts[1]?.charAt(0) || nameParts[0]?.charAt(1) || 'D').toUpperCase();
+
+        document.getElementById('profile-avatar-card').innerHTML = `
+          <div class="avatar-circle">
+            ${initials}
+            <div class="avatar-admin-indicator">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+          </div>
+          <h3 class="profile-name">${escapeHTML(fullName)}</h3>
+          <p class="profile-email">${escapeHTML(adminData?.email || 'No email provided')}</p>
+        `;
+
+        // Render personal info
+        var grid = document.getElementById('profile-info-grid');
+        var actions = document.getElementById('edit-profile-actions');
+
+        if (isEditingProfile) {
+          grid.innerHTML = `
+            <div class="info-item"><label>First Name</label><input type="text" id="edit-fname" class="edit-input" value="${escapeHTML(nameParts[0] || '')}" placeholder="Enter your first name"></div>
+            <div class="info-item"><label>Last Name</label><input type="text" id="edit-lname" class="edit-input" value="${escapeHTML(nameParts.slice(1).join(' ') || '')}" placeholder="Enter your last name"></div>
+            <div class="info-item"><label>Username</label><input type="text" class="edit-input" value="${escapeHTML(adminData?.username || '')}" disabled title="Username is managed centrally"></div>
+            <div class="info-item"><label>Email Address</label><input type="email" class="edit-input" value="${escapeHTML(adminData?.email || '')}" disabled title="Email address cannot be changed"></div>
+          `;
+
+          actions.innerHTML = `
+            <button class="edit-btn cancel-btn" onclick="toggleEditProfile(false)">Cancel</button>
+            <button class="edit-btn save-btn" id="save-profile-btn" onclick="saveProfileInfo()">Save</button>
+          `;
+        } else {
+          grid.innerHTML = `
+            <div class="info-item"><label>First Name</label><span>${escapeHTML(nameParts[0] || '—')}</span></div>
+            <div class="info-item"><label>Last Name</label><span>${escapeHTML(nameParts.slice(1).join(' ') || '—')}</span></div>
+            <div class="info-item"><label>Username</label><span>${escapeHTML(adminData?.username || '—')}</span></div>
+            <div class="info-item"><label>Email Address</label><span>${escapeHTML(adminData?.email || '—')}</span></div>
+          `;
+
+          actions.innerHTML = `
+            <button class="edit-btn" onclick="toggleEditProfile(true)">
+              <i class="fa-solid fa-pen" style="margin-right:4px;"></i> Edit
+            </button>
+          `;
+        }
+
+        // Account details
+        document.getElementById('account-info-grid').innerHTML = `
+          <div class="info-item"><label>Member Since</label><span>${formatDate(adminData?.created_at)}</span></div>
+          <div class="info-item"><label>Last Updated</label><span>${formatDate(adminData?.updated_at || adminData?.created_at)}</span></div>
+        `;
+
+        // Update welcome message
+        document.getElementById('welcome-message').textContent = 'Welcome back, ' + nameParts[0];
+      }
+
+      async function fetchAdminData() {
+        var token = getAdminToken();
+
+        console.log('🔑 Admin Token found:', token ? 'Yes (length: ' + token.length + ')' : 'No');
+
+        if (!token) {
+          console.error('❌ No admin token available');
+          showErrorState('Please sign in with your admin account.');
+          return;
+        }
+
+        try {
+          console.log('📡 Fetching admin data...');
+
+          // Verify admin and get profile
+          var response = await fetch(API_BASE + '/api/jabiyen-admin/admin/me', {
+            headers: {
+              'Accept': 'application/json',
+              'Authorization': 'Bearer ' + token
+            }
+          });
+
+          console.log('📡 Admin API response status:', response.status);
+
+          if (!response.ok) {
+            if (response.status === 401 || response.status === 403) {
+              console.error('❌ Admin authentication failed');
+              localStorage.removeItem('jayenware_admin_session');
+              sessionStorage.removeItem('jayenware_admin_session');
+              showErrorState('Admin session expired. Please sign in again.');
+              return;
+            }
+            throw new Error('Failed to load admin data (Status: ' + response.status + ')');
+          }
+
+          var result = await response.json();
+          console.log('✅ Admin data received:', result);
+
+          var payload = result.data || result;
+          adminData = payload.profile || payload.user || {};
+          if (payload.access) adminData.role = payload.access.roles?.includes('super_admin') ? 'super_admin' : 'admin';
+
+          // Show the account grid
+          document.getElementById('account-grid').style.display = 'flex';
+          document.getElementById('error-state').classList.remove('visible');
+
+          // Render profile
+          renderProfile();
+
+          console.log('✅ Admin account page fully loaded');
+
+        } catch (error) {
+          console.error('❌ Error loading admin data:', error);
+          showErrorState('Failed to load admin data. Please try again.');
+        }
+      }
+
+      function showErrorState(message) {
+        document.getElementById('account-grid').style.display = 'none';
+        var errorState = document.getElementById('error-state');
+        errorState.classList.add('visible');
+        if (message) {
+          errorState.querySelector('p').textContent = message;
+        }
+      }
+
+      function escapeHTML(str) {
+        if (!str) return '';
+        var div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      function formatDate(dateString) {
+        if (!dateString) return '—';
+        try {
+          var date = new Date(dateString);
+          return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+        } catch(e) {
+          return dateString;
+        }
+      }
+
+      function formatDateTime(dateString) {
+        if (!dateString) return '—';
+        try {
+          var date = new Date(dateString);
+          return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch(e) {
+          return dateString;
+        }
+      }
+
+      // Initialize on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        console.log('🚀 Admin Account page initialized');
+
+        // Load fonts
+        if (window.JAYENWARE_FONTS) {
+          var root = document.documentElement;
+          var vars = window.JAYENWARE_FONTS.cssVariables;
+          for (var key in vars) {
+            if (vars.hasOwnProperty(key)) root.style.setProperty(key, vars[key]);
+          }
+        }
+
+        // Debug: Check admin storage
+        console.log(' localStorage keys:', Object.keys(localStorage));
+        console.log(' Admin session exists:', !!localStorage.getItem('jayenware_admin_session'));
+
+        // Fetch admin data only
+        fetchAdminData();
+      });
+
+    })();
+  </script>
+</body>
+</html>

@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
+        { source: "/api/jabiyen-admin/:path*", destination: `${centralOrigin}/v1/projects/jabiyen/admin/:path*` },
         { source: "/api/:path*", destination: `${centralOrigin}/v1/:path*` },
       ],
     };
